@@ -2,7 +2,7 @@
 
 A premium, fully responsive hospital and healthcare website built for multi-specialty hospitals, medical centers, healthcare clinics, and private healthcare organizations. Developed with Next.js, TypeScript, Tailwind CSS, and Framer Motion, the website provides an elegant healthcare experience with department showcases, doctor profiles, appointment booking, health packages, patient testimonials, and a modern responsive UI.
 
-🔗 **Live Demo:** https://your-vercel-link.vercel.app
+🔗 **Live Demo:** https://medicare-hospital1.vercel.app
 
 ---
 
@@ -126,34 +126,34 @@ This project was built to strengthen my frontend development skills using reusab
 
 ---
 
-### ❤️ Health Packages & Why Choose Us
+### ❤️ Why Choose Us &  Health Packages
 
-| Health Packages | Why Choose Us |
+| Why Choose Us | Health Packages |
 |----------------|---------------|
-| ![](screenshots/05-packages.png) | ![](screenshots/06-why-us.png) |
+| ![](screenshots/05-why-us.png) | ![](screenshots/06-packages.png) |
 
 ---
 
-### 💬 Testimonials & Appointment
+### 💬 faqs & Appointment
 
-| Testimonials | Appointment |
+| faqs | Appointment |
 |--------------|-------------|
-| ![](screenshots/07-testimonials.png) | ![](screenshots/08-appointment.png) |
+| ![](screenshots/07-faqs.png) | ![](screenshots/08-book-appointment.png) |
 
 ---
 
 ### ❓ FAQ & Contact
 
-| FAQ | Contact |
-|-----|---------|
-| ![](screenshots/09-faqs.png) | ![](screenshots/10-contact.png) |
+| Contact |
+|-------------|
+| ![](screenshots/09-contact.png) | 
 
 ---
 
 ### 📱 Mobile Preview
 
 <p align="center">
-  <img src="screenshots/11-mobile-preview.png" alt="Mobile Preview" width="300">
+  <img src="screenshots/10-mobile-preview.png" alt="Mobile Preview" width="300">
 </p>
 
 ---
@@ -221,7 +221,7 @@ http://localhost:3000
 
 # 🌍 Live Deployment
 
-https://your-vercel-link.vercel.app
+https://medicare-hospital1.vercel.app
 
 ---
 
