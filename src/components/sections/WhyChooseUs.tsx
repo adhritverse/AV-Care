@@ -79,7 +79,7 @@ export default function WhyChooseUs() {
           {/* Left Text Column */}
           <div className="lg:col-span-4 flex flex-col items-start text-left lg:sticky lg:top-28">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 rounded-full text-primary font-bold text-xs uppercase tracking-wider mb-4">
-              <span>Why Choose MediCare</span>
+              <span>Why Choose AV-Care</span>
             </span>
             <h2 className="font-serif text-4xl md:text-5xl font-bold text-navy-dark tracking-tight leading-[1.1] mb-6">
               Setting the Standard
@@ -89,7 +89,7 @@ export default function WhyChooseUs() {
               </span>
             </h2>
             <p className="text-xs md:text-sm text-navy-light leading-relaxed mb-8">
-              We understand that choosing a hospital is a significant decision. At MediCare, we combine clinical expertise, patient comfort, and top-tier infrastructure to create a healing environment like no other.
+              We understand that choosing a hospital is a significant decision. At AV-Care, we combine clinical expertise, patient comfort, and top-tier infrastructure to create a healing environment like no other.
             </p>
 
             {/* Quick Benefits Checklist */}

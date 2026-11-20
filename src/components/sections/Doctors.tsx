@@ -21,7 +21,7 @@ const doctors: Doctor[] = [
     specialization: "Chief Cardiologist",
     experience: "18+ Years",
     education: "MD - Harvard Medical School, FACC",
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+    image: "/dr-image/doctor-1.png",
     bio: "Pioneered advanced robotic cardiac interventions with hundreds of successful valve repairs.",
   },
   {
@@ -30,7 +30,7 @@ const doctors: Doctor[] = [
     specialization: "Senior Neurosurgeon",
     experience: "15+ Years",
     education: "MD - Johns Hopkins University School of Medicine",
-    image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+    image: "/dr-image/doctor-2.png",
     bio: "Specializes in microsurgery, brain mapping, and minimally invasive spinal reconstructions.",
   },
   {
@@ -39,7 +39,7 @@ const doctors: Doctor[] = [
     specialization: "Director of Pediatrics",
     experience: "14+ Years",
     education: "MD - Stanford University School of Medicine",
-    image: "https://images.pexels.com/photos/4173251/pexels-photo-4173251.jpeg?auto=compress&cs=tinysrgb&w=600",
+    image: "/dr-image/doctor-3.png",
     bio: "Devoted to neonatal life support, pediatric critical care, and developmental genetics research.",
   },
   {
@@ -48,7 +48,7 @@ const doctors: Doctor[] = [
     specialization: "Chief Orthopedic Surgeon",
     experience: "20+ Years",
     education: "MD - Yale School of Medicine",
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600",
+    image: "/dr-image/doctor-4.png",
     bio: "Pioneer in computer-assisted arthroplasties and orthopaedic trauma rehabilitation programs.",
   },
 ];

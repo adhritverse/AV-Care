@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Sparkles, Navigation, Send, LucideIcon } from "lucide-react";
 
 interface ContactDetail {
@@ -16,27 +15,27 @@ interface ContactDetail {
 const contactDetails: ContactDetail[] = [
   {
     title: "Hospital Address",
-    value: "100 Medical Plaza",
-    subValue: "Health Sciences Campus, Chicago, IL 60611",
+    value: "Adhritverse Technologies",
+    subValue: "Indore, Madhya Pradesh, India",
     icon: MapPin,
     actionText: "Get Directions",
-    actionLink: "https://maps.google.com",
+    actionLink: "https://maps.google.com/?q=Adhritverse+technologies+Indore",
   },
   {
     title: "Helplines & ER Desk",
-    value: "1-800-555-0199",
-    subValue: "Trauma desk: 1-800-555-0122",
+    value: "+91 9926961969",
+    subValue: "Direct helpline: 9926961969",
     icon: Phone,
     actionText: "Call ER Direct",
-    actionLink: "tel:18005550199",
+    actionLink: "tel:9926961969",
   },
   {
     title: "Electronic Mail Support",
-    value: "support@medicare-hospital.org",
-    subValue: "Billing: billing@medicare-hospital.org",
+    value: "anmoldiscord4328@gmail.com",
+    subValue: "Billing & Queries: anmoldiscord4328@gmail.com",
     icon: Mail,
     actionText: "Email Support Desk",
-    actionLink: "mailto:support@medicare-hospital.org",
+    actionLink: "mailto:anmoldiscord4328@gmail.com",
   },
 ];
 
@@ -122,18 +121,18 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right Column: Premium Mock Map Dashboard */}
+          {/* Right Column: Google Maps Embed Dashboard */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <div className="bg-white border border-slate-100 rounded-[20px] shadow-lg p-3 flex flex-col h-[520px] md:h-[550px] relative overflow-hidden">
               
               {/* Map Header details */}
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between z-10 relative">
                 <div>
-                  <h4 className="text-xs font-bold text-navy-dark">MediCare Main Campus Location Map</h4>
-                  <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Latitude: 41.8951, Longitude: -87.6200</p>
+                  <h4 className="text-xs font-bold text-navy-dark">AV-Care Main Campus Location Map</h4>
+                  <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Adhritverse Technologies &bull; Indore, MP</p>
                 </div>
                 <a
-                  href="https://maps.google.com"
+                  href="https://maps.google.com/?q=Adhritverse+technologies+Indore"
                   target="_blank"
                   rel="noreferrer"
                   className="px-4 py-2 bg-primary hover:bg-secondary text-white font-bold text-[10px] uppercase tracking-wider rounded-lg shadow-sm flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -143,57 +142,19 @@ export default function Contact() {
                 </a>
               </div>
 
-              {/* Styled Vector Map SVG */}
-              <div className="flex-grow relative flex items-center justify-center bg-slate-50 rounded-xl mt-3 overflow-hidden select-none border border-slate-100/50">
-                {/* SVG vector patterns representing roads/water */}
-                <svg className="absolute inset-0 w-full h-full text-slate-200/40" xmlns="http://www.w3.org/2000/svg">
-                  {/* Roads */}
-                  <path d="M-10 100 L500 100" stroke="currentColor" strokeWidth="12" fill="none" />
-                  <path d="M150 -10 L150 600" stroke="currentColor" strokeWidth="14" fill="none" />
-                  <path d="M-10 320 L500 320" stroke="currentColor" strokeWidth="10" fill="none" />
-                  <path d="M320 -10 L320 600" stroke="currentColor" strokeWidth="8" fill="none" />
-                  <path d="M50 50 Q100 200 400 400" stroke="currentColor" strokeWidth="6" fill="none" />
-
-                  {/* Water Body (Lake Michigan styling) */}
-                  <path d="M380 -10 Q340 200 420 600 L500 600 L500 -10 Z" fill="rgba(14, 165, 233, 0.08)" />
-
-                  {/* Surrounding Buildings Mocks */}
-                  <rect x="30" y="20" width="80" height="60" rx="4" fill="currentColor" opacity="0.4" />
-                  <rect x="180" y="40" width="100" height="50" rx="4" fill="currentColor" opacity="0.4" />
-                  <rect x="20" y="140" width="90" height="150" rx="4" fill="currentColor" opacity="0.3" />
-                  <rect x="180" y="160" width="110" height="130" rx="4" fill="currentColor" opacity="0.3" />
-                  <rect x="40" y="360" width="70" height="120" rx="4" fill="currentColor" opacity="0.4" />
-                </svg>
-
-                {/* Primary Hospital Campus Block */}
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="absolute left-[150px] top-[180px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-                >
-                  {/* Glowing Radar Rings */}
-                  <span className="absolute flex h-10 w-10">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/20 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-10 w-10 bg-primary/10"></span>
-                  </span>
-
-                  {/* Marker Pin */}
-                  <div className="relative p-2 bg-gradient-to-r from-primary to-secondary text-white rounded-xl shadow-lg border border-white z-20">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-
-                  {/* Marker Label Popup */}
-                  <div className="mt-2 bg-navy-dark text-white text-[10px] font-bold px-3 py-1.5 rounded-lg shadow-md whitespace-nowrap border border-slate-800 z-20">
-                    MediCare Main Hospital
-                  </div>
-                </motion.div>
-                
-                {/* Secondary markers (e.g. transit links) */}
-                <div className="absolute left-[320px] top-[100px] -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 p-1.5 bg-white border border-slate-100 rounded-lg shadow-sm">
-                  <div className="w-2.5 h-2.5 bg-accent rounded-full" />
-                  <span className="text-[8px] font-bold text-navy-dark">Plaza Train St.</span>
-                </div>
+              {/* Embedded Interactive Google Map */}
+              <div className="flex-grow relative rounded-xl mt-3 overflow-hidden border border-slate-100">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3679.113760173543!2d75.88322737534669!3d22.761159126033267!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396303f2cbbf14d7%3A0x43489a58f7f43af1!2sAdhritverse%20technologies!5e0!3m2!1sen!2sin!4v1795165691836!5m2!1sen!2sin"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen={true}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  title="AV-Care Hospital Location Map"
+                  className="w-full h-full"
+                />
               </div>
 
               {/* Map Footer status */}
@@ -201,7 +162,7 @@ export default function Contact() {
                 <span className="relative flex h-2 w-2">
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-[10px] font-bold text-navy-light">GPS location feed online. Complimentary guest valet parking validation at ER gates.</span>
+                <span className="text-[10px] font-bold text-navy-light">Direct Google Maps navigation online. On-site visitor & valet parking available.</span>
               </div>
 
             </div>

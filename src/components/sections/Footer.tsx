@@ -46,11 +46,11 @@ export default function Footer() {
               <HeartPulse className="w-6 h-6" />
             </div>
             <span className="font-serif text-2xl font-bold tracking-wide">
-              Medi<span className="text-primary font-sans font-medium">Care</span>
+              AV-<span className="text-primary font-sans font-medium">Care</span>
             </span>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed mb-8 max-w-sm">
-            MediCare leads the frontier of luxury private healthcare, delivering cutting-edge surgeries, expert diagnostics, and compassionate clinical care.
+            AV-Care leads the frontier of luxury private healthcare, delivering cutting-edge surgeries, expert diagnostics, and compassionate clinical care.
           </p>
           {/* Social Icons */}
           <div className="flex gap-4">
@@ -154,7 +154,7 @@ export default function Footer() {
       <div className="border-t border-slate-800 py-8 bg-slate-950 select-none">
         <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-            Copyright &copy; {new Date().getFullYear()} MediCare Hospital Group. All rights reserved.
+            Copyright &copy; {new Date().getFullYear()} AV-Care Hospital Group. All rights reserved.
           </span>
           <span className="text-[10px] text-slate-500 font-medium">
             Accredited by Joint Commission International &bull; HIPAA Compliant

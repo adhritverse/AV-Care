@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://medicare-hospital.vercel.app/sitemap.xml
+Sitemap: https://av-care.vercel.app/sitemap.xml

@@ -13,7 +13,7 @@ interface TimelineEvent {
 const timelineEvents: TimelineEvent[] = [
   {
     year: "1998",
-    title: "Foundation of MediCare",
+    title: "Foundation of AV-Care",
     description: "Established as a specialized cardiovascular research clinic with a vision of transforming patient care.",
   },
   {
@@ -86,7 +86,7 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-navy-light mt-4 text-base"
           >
-            With nearly three decades of clinical excellence, MediCare leads the frontier of elite healthcare, combining empathetic care with world-class facilities.
+            With nearly three decades of clinical excellence, AV-Care leads the frontier of elite healthcare, combining empathetic care with world-class facilities.
           </motion.p>
         </div>
 

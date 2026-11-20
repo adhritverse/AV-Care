@@ -34,7 +34,7 @@ const departments: Department[] = [
     description: "Advanced treatment for brain, spine, and nervous system conditions using microscopic precision.",
     image: "https://images.pexels.com/photos/7089017/pexels-photo-7089017.jpeg?auto=compress&cs=tinysrgb&w=600",
     icon: BrainCircuit,
-    longDescription: "Medicare's Neurology department is an accredited comprehensive stroke and spinal care center. Our neurologists and neurosurgeons collaborate using advanced neuro-navigation software, intraoperative MRI, and state-of-the-art diagnostic monitors to treat complex cranial and spinal issues.",
+    longDescription: "AV-Care's Neurology department is an accredited comprehensive stroke and spinal care center. Our neurologists and neurosurgeons collaborate using advanced neuro-navigation software, intraoperative MRI, and state-of-the-art diagnostic monitors to treat complex cranial and spinal issues.",
     highlights: ["Accredited Stroke Center", "Intraoperative Neuro-monitoring", "Pediatric & Adult Epilepsy clinics"],
     equipment: "3T MRI & High-Density Electroencephalogram (EEG)",
   },
@@ -84,7 +84,7 @@ const departments: Department[] = [
     description: "Fast-acting Level-1 trauma care equipped for cardiac, stroke, and critical life support.",
     image: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=600",
     icon: ShieldAlert,
-    longDescription: "Medicare's Emergency wing is fully staffed 24 hours a day, 365 days a year with board-certified trauma physicians. Our direct ambulance telemetry allows doctors to analyze incoming patient data before arrival.",
+    longDescription: "AV-Care's Emergency wing is fully staffed 24 hours a day, 365 days a year with board-certified trauma physicians. Our direct ambulance telemetry allows doctors to analyze incoming patient data before arrival.",
     highlights: ["Immediate Level-1 trauma response", "Ambulance telemetry live feed", "In-house emergency surgery teams"],
     equipment: "Advanced Trauma Bays & Rapid Resuscitators",
   },
@@ -249,7 +249,7 @@ export default function Departments() {
                       {selectedDept.title} Division
                     </h3>
                     <p className="text-white/70 text-[10px] md:text-xs uppercase font-bold tracking-widest mt-1">
-                      MediCare Premium Specialty
+                      AV-Care Premium Specialty
                     </p>
                   </div>
                 </div>

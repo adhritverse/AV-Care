@@ -39,10 +39,10 @@ export default function FloatingEmergency() {
                   Ambulance & Trauma
                 </span>
                 <a
-                  href="tel:18005550199"
+                  href="tel:9926961969"
                   className="flex items-center justify-between p-2.5 bg-red-50/50 hover:bg-red-50 rounded-xl group transition-all"
                 >
-                  <span className="font-mono font-bold text-red-600 text-lg">1-800-555-0199</span>
+                  <span className="font-mono font-bold text-red-600 text-lg">+91 9926961969</span>
                   <div className="p-1.5 bg-red-500 rounded-lg group-hover:scale-110 transition-transform">
                     <Phone className="w-3.5 h-3.5 text-white" />
                   </div>
@@ -54,10 +54,10 @@ export default function FloatingEmergency() {
                   Emergency ER Desk
                 </span>
                 <a
-                  href="tel:18005550122"
+                  href="tel:9926961969"
                   className="flex items-center justify-between p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl group transition-all"
                 >
-                  <span className="font-mono font-bold text-navy-dark text-base">1-800-555-0122</span>
+                  <span className="font-mono font-bold text-navy-dark text-base">+91 9926961969</span>
                   <div className="p-1.5 bg-slate-200 rounded-lg group-hover:scale-110 transition-transform">
                     <Phone className="w-3.5 h-3.5 text-slate-600" />
                   </div>

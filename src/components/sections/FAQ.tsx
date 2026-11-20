@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { HelpCircle, ChevronDown, Sparkles } from "lucide-react";
-import { motion as motionFM, AnimatePresence as AnimatePresenceFM } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 
 interface FAQItem {
@@ -17,7 +17,7 @@ const faqs: FAQItem[] = [
   },
   {
     question: "Can I consult a doctor online?",
-    answer: "Yes, MediCare supports secure, encrypted teleconsultations. You can speak with our specialists online, receive prescriptions, and schedule follow-ups from anywhere.",
+    answer: "Yes, AV-Care supports secure, encrypted teleconsultations. You can speak with our specialists online, receive prescriptions, and schedule follow-ups from anywhere.",
   },
   {
     question: "How do I request a copy of my medical records?",
@@ -33,7 +33,7 @@ const faqs: FAQItem[] = [
   },
   {
     question: "Is patient parking available at the hospital?",
-    answer: "Yes, MediCare offers secure, complimentary multi-story parking for patients and visitors, alongside round-the-clock valet services at the main entrance.",
+    answer: "Yes, AV-Care offers secure, complimentary multi-story parking for patients and visitors, alongside round-the-clock valet services at the main entrance.",
   },
 ];
 
@@ -53,7 +53,7 @@ export default function FAQ() {
       <div className="max-w-4xl mx-auto px-6 md:px-12">
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto mb-20">
-          <motionFM.div
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -61,8 +61,8 @@ export default function FAQ() {
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Frequently Asked Questions</span>
-          </motionFM.div>
-          <motionFM.h2
+          </motion.div>
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -74,7 +74,7 @@ export default function FAQ() {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary font-sans font-medium italic">
               Peace of Mind.
             </span>
-          </motionFM.h2>
+          </motion.h2>
         </div>
 
         {/* Accordion List */}
@@ -82,7 +82,7 @@ export default function FAQ() {
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <motionFM.div
+              <motion.div
                 key={idx}
                 initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -114,9 +114,9 @@ export default function FAQ() {
                 </button>
 
                 {/* Answer Box */}
-                <AnimatePresenceFM initial={false}>
+                <AnimatePresence initial={false}>
                   {isOpen && (
-                    <motionFM.div
+                    <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
@@ -127,10 +127,10 @@ export default function FAQ() {
                           {faq.answer}
                         </p>
                       </div>
-                    </motionFM.div>
+                    </motion.div>
                   )}
-                </AnimatePresenceFM>
-              </motionFM.div>
+                </AnimatePresence>
+              </motion.div>
             );
           })}
         </div>

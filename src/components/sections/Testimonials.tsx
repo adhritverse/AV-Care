@@ -37,7 +37,7 @@ const testimonials: Testimonial[] = [
     id: 3,
     name: "Clara Miller",
     condition: "Neonatal Intensive Care (NICU)",
-    quote: "Welcoming a premature baby is terrifying. The NICU team at MediCare provided state-of-the-art technological support while wrapping our family in profound empathy. Our daughter is thriving today.",
+    quote: "Welcoming a premature baby is terrifying. The NICU team at AV-Care provided state-of-the-art technological support while wrapping our family in profound empathy. Our daughter is thriving today.",
     rating: 5,
     date: "2 months ago",
     source: "Verified Google Review",
@@ -97,7 +97,7 @@ export default function Testimonials() {
             </h2>
 
             <p className="text-xs md:text-sm text-navy-light leading-relaxed mb-8">
-              At MediCare, we believe in patient-centered recovery. Hear directly from our patients about their clinical journeys and experiences in our hospital.
+              At AV-Care, we believe in patient-centered recovery. Hear directly from our patients about their clinical journeys and experiences in our hospital.
             </p>
 
             {/* Google Rating Board */}

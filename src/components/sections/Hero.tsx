@@ -66,7 +66,7 @@ export default function Hero() {
             className="text-base md:text-lg text-navy-light max-w-xl mb-10 leading-relaxed font-sans font-normal"
           >
             Experience world-class hospitality combined with cutting-edge medical technologies. 
-            At MediCare, we are committed to providing personalized patient treatment programs guided by elite specialists.
+            At AV-Care, we are committed to providing personalized patient treatment programs guided by elite specialists.
           </motion.p>
 
           {/* Buttons */}
@@ -123,11 +123,11 @@ export default function Hero() {
             className="relative w-full aspect-[4/3] sm:aspect-square max-w-[500px] bg-slate-100 rounded-[20px] overflow-hidden shadow-2xl group border border-slate-100"
           >
             <Image
-              src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800"
-              alt="MediCare Doctor Consult"
+              src="/hero-doctor.jpg"
+              alt="AV-Care Doctor Consult"
               fill
               priority
-              className="object-cover group-hover:scale-105 transition-transform duration-700"
+              className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
             />
           </motion.div>
 

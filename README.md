@@ -1,14 +1,14 @@
-# 🏥 MediCare Hospital
+# 🏥 AV-Care Hospital
 
 A premium, fully responsive hospital and healthcare website built for multi-specialty hospitals, medical centers, healthcare clinics, and private healthcare organizations. Developed with Next.js, TypeScript, Tailwind CSS, and Framer Motion, the website provides an elegant healthcare experience with department showcases, doctor profiles, appointment booking, health packages, patient testimonials, and a modern responsive UI.
 
-🔗 **Live Demo:** https://medicare-hospital1.vercel.app
+🔗 **Live Demo:** https://av-care.vercel.app
 
 ---
 
 # 📖 About the Project
 
-MediCare Hospital was designed to provide modern healthcare organizations with a trustworthy and professional online presence.
+AV-Care Hospital was designed to provide modern healthcare organizations with a trustworthy and professional online presence.
 
 Visitors can explore hospital departments, meet experienced doctors, book appointments, discover health packages, read patient testimonials, browse FAQs, and easily contact the hospital through a clean and intuitive interface.
 
@@ -161,7 +161,7 @@ This project was built to strengthen my frontend development skills using reusab
 # 📂 Project Structure
 
 ```text
-medicare-hospital
+AV-Care
 │
 ├── public
 │   ├── images
@@ -194,7 +194,7 @@ git clone https://github.com/Pulipati-Rahul/medicare-hospital.git
 ## Navigate into the project
 
 ```bash
-cd medicare-hospital
+cd AV-Care
 ```
 
 ## Install dependencies
@@ -221,7 +221,7 @@ http://localhost:3000
 
 # 🌍 Live Deployment
 
-https://medicare-hospital1.vercel.app
+https://av-care.vercel.app
 
 ---
 

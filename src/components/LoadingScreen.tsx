@@ -75,9 +75,9 @@ export default function LoadingScreen() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="font-serif text-3xl font-bold tracking-wide text-navy-dark"
+              className="font-serif text-3xl font-bold tracking-wide text-navy-dark whitespace-nowrap"
             >
-              Medi<span className="text-primary font-sans">Care</span>
+              AV-<span className="text-primary font-sans font-medium">Care</span>
             </motion.h1>
             
             <motion.p
