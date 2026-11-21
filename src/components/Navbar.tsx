@@ -103,7 +103,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center gap-0.5">
+          <div className="hidden lg:flex items-center gap-0.5">
             {navItems.map((item) => {
               const isActive = activeSection === item.href.substring(1);
               return (
@@ -114,7 +114,7 @@ export default function Navbar() {
                     e.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className={`relative px-3 py-2 text-sm font-semibold transition-colors duration-300 rounded-lg hover:text-primary whitespace-nowrap ${
+                  className={`relative px-2.5 py-2 text-sm font-semibold transition-colors duration-300 rounded-lg hover:text-primary whitespace-nowrap ${
                     isActive ? "text-primary" : "text-navy-light"
                   }`}
                 >
@@ -152,7 +152,7 @@ export default function Navbar() {
           {/* Mobile/Tablet Menu Trigger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 xl:hidden hover:bg-slate-100 rounded-xl text-navy-dark focus:outline-none transition-colors"
+            className="p-2 lg:hidden hover:bg-slate-100 rounded-xl text-navy-dark focus:outline-none transition-colors"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -167,7 +167,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="fixed top-[73px] left-0 right-0 z-30 bg-white border-b border-slate-100 shadow-xl overflow-hidden xl:hidden"
+            className="fixed top-[73px] left-0 right-0 z-30 bg-white border-b border-slate-100 shadow-xl overflow-hidden lg:hidden"
           >
             <div className="px-6 py-8 flex flex-col gap-4">
               {navItems.map((item) => {
