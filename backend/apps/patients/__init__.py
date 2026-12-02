@@ -1,0 +1,1 @@
+"""Patients Django app."""

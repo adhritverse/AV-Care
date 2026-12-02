@@ -1,0 +1,1 @@
+"""Media management Django app."""

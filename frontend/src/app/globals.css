@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-daylight: #F7F9FB;
+  --color-surface: #FFFFFF;
+  --color-stone: #F2EFE9;
+  --color-ink: #0F1F2E;
+  --color-slate-body: #334155;
+  --color-slate-muted: #64748B;
+  --color-hairline: #E2E8F0;
+  --color-cobalt: #1B56DB;
+  --color-cobalt-dark: #1646B5;
+  --color-cobalt-tint: #EFF4FF;
+  --color-sage-teal: #0D9488;
+  --color-sage-tint: #F0FDFA;
+}
+
+:root {
+  --background: #F7F9FB;
+  --foreground: #0F1F2E;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #F7F9FB;
+  color: #0F1F2E;
+}
+
+body {
+  background-color: #F7F9FB;
+  color: #0F1F2E;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Precision hairline utilities */
+.clinical-rule {
+  border-color: #E2E8F0;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F9FB;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

@@ -1,0 +1,1063 @@
+openapi: 3.0.3
+info:
+  title: AV Care Healthcare Management API
+  version: 1.0.0
+  description: REST API v1 for AV Care by VyorAI — hospital operations, Clerk authentication,
+    RBAC, atomic appointment scheduling, medical records, notifications, and Cloudinary
+    media.
+paths:
+  /api/v1/appointments:
+    get:
+      operationId: appointments_retrieve
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: appointments_create
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}:
+    get:
+      operationId: appointments_retrieve_2
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: appointments_partial_update
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/approve:
+    post:
+      operationId: appointments_approve_create
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/cancel:
+    post:
+      operationId: appointments_cancel_create
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/complete:
+    post:
+      operationId: appointments_complete_create
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/history:
+    get:
+      operationId: appointments_history_retrieve
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/reject:
+    post:
+      operationId: appointments_reject_create
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/{appt_id}/reschedule:
+    post:
+      operationId: appointments_reschedule_create
+      parameters:
+      - in: path
+        name: appt_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/availability:
+    get:
+      operationId: appointments_availability_retrieve
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/doctor/me:
+    get:
+      operationId: appointments_doctor_me_retrieve
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/appointments/me:
+    get:
+      operationId: appointments_me_retrieve
+      tags:
+      - appointments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/audit-logs:
+    get:
+      operationId: audit_logs_retrieve
+      tags:
+      - audit-logs
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/audit-logs/{log_id}:
+    get:
+      operationId: audit_logs_retrieve_2
+      parameters:
+      - in: path
+        name: log_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - audit-logs
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: auth_me_partial_update
+      tags:
+      - auth
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/permissions:
+    get:
+      operationId: auth_permissions_retrieve
+      tags:
+      - auth
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/sync:
+    post:
+      operationId: auth_sync_create
+      tags:
+      - auth
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/webhooks/clerk:
+    post:
+      operationId: auth_webhooks_clerk_create
+      tags:
+      - auth
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/contact:
+    post:
+      operationId: contact_create
+      tags:
+      - contact
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/admin:
+    get:
+      operationId: dashboard_admin_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/analytics:
+    get:
+      operationId: dashboard_analytics_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/appointments-summary:
+    get:
+      operationId: dashboard_appointments_summary_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/doctor:
+    get:
+      operationId: dashboard_doctor_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/patient:
+    get:
+      operationId: dashboard_patient_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/super-admin:
+    get:
+      operationId: dashboard_super_admin_retrieve
+      tags:
+      - dashboard
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/departments:
+    get:
+      operationId: departments_retrieve
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: departments_create
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/departments/{dept_id}:
+    get:
+      operationId: departments_retrieve_2
+      parameters:
+      - in: path
+        name: dept_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: departments_partial_update
+      parameters:
+      - in: path
+        name: dept_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: departments_destroy
+      parameters:
+      - in: path
+        name: dept_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/departments/{dept_id}/doctors:
+    get:
+      operationId: departments_doctors_retrieve
+      parameters:
+      - in: path
+        name: dept_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - departments
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/doctors:
+    get:
+      operationId: doctors_retrieve
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: doctors_create
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/doctors/{doctor_id}:
+    get:
+      operationId: doctors_retrieve_2
+      parameters:
+      - in: path
+        name: doctor_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: doctors_partial_update
+      parameters:
+      - in: path
+        name: doctor_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: doctors_destroy
+      parameters:
+      - in: path
+        name: doctor_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/doctors/{doctor_id}/appointments:
+    get:
+      operationId: doctors_appointments_retrieve
+      parameters:
+      - in: path
+        name: doctor_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/doctors/{doctor_id}/availability:
+    get:
+      operationId: doctors_availability_retrieve
+      parameters:
+      - in: path
+        name: doctor_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/doctors/me/profile:
+    patch:
+      operationId: doctors_me_profile_partial_update
+      tags:
+      - doctors
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/health:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/media/{media_id}:
+    get:
+      operationId: media_retrieve
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - media
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: media_destroy
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - media
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/media/confirm:
+    post:
+      operationId: media_confirm_create
+      tags:
+      - media
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/media/upload-signature:
+    post:
+      operationId: media_upload_signature_create
+      tags:
+      - media
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/medical-records:
+    get:
+      operationId: medical_records_retrieve
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: medical_records_create
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/medical-records/{record_id}:
+    get:
+      operationId: medical_records_retrieve_2
+      parameters:
+      - in: path
+        name: record_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: medical_records_partial_update
+      parameters:
+      - in: path
+        name: record_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/medical-records/patient/{patient_id}:
+    get:
+      operationId: medical_records_patient_retrieve
+      parameters:
+      - in: path
+        name: patient_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/medical-records/patient/me:
+    get:
+      operationId: medical_records_patient_me_retrieve
+      tags:
+      - medical-records
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications:
+    get:
+      operationId: notifications_retrieve
+      tags:
+      - notifications
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications/{notification_id}:
+    delete:
+      operationId: notifications_destroy
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - notifications
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/{notification_id}/read:
+    patch:
+      operationId: notifications_read_partial_update
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - notifications
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/notifications/unread-count:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/patients:
+    get:
+      operationId: patients_retrieve
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: patients_create
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/patients/{patient_id}:
+    get:
+      operationId: patients_retrieve_2
+      parameters:
+      - in: path
+        name: patient_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: patients_partial_update
+      parameters:
+      - in: path
+        name: patient_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/patients/{patient_id}/appointments:
+    get:
+      operationId: patients_appointments_retrieve
+      parameters:
+      - in: path
+        name: patient_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/patients/me:
+    get:
+      operationId: patients_me_retrieve
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: patients_me_partial_update
+      tags:
+      - patients
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/reports/appointments:
+    get:
+      operationId: reports_appointments_retrieve
+      tags:
+      - reports
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/reports/departments:
+    get:
+      operationId: reports_departments_retrieve
+      tags:
+      - reports
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/reports/doctors:
+    get:
+      operationId: reports_doctors_retrieve
+      tags:
+      - reports
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/schedules:
+    get:
+      operationId: schedules_retrieve
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: schedules_create
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/schedules/{schedule_id}:
+    get:
+      operationId: schedules_retrieve_2
+      parameters:
+      - in: path
+        name: schedule_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: schedules_partial_update
+      parameters:
+      - in: path
+        name: schedule_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: schedules_destroy
+      parameters:
+      - in: path
+        name: schedule_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/schedules/doctor/me:
+    get:
+      operationId: schedules_doctor_me_retrieve
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: schedules_doctor_me_partial_update
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/schedules/slots:
+    get:
+      operationId: schedules_slots_retrieve
+      tags:
+      - schedules
+      security:
+      - BearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/settings:
+    get:
+      operationId: settings_retrieve
+      tags:
+      - settings
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: settings_partial_update
+      tags:
+      - settings
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users:
+    get:
+      operationId: users_retrieve
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/{user_id}:
+    get:
+      operationId: users_retrieve_2
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/{user_id}/role:
+    patch:
+      operationId: users_role_partial_update
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/{user_id}/status:
+    patch:
+      operationId: users_status_partial_update
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/admins:
+    post:
+      operationId: users_admins_create
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/users/me:
+    get:
+      operationId: users_me_retrieve
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: users_me_partial_update
+      tags:
+      - users
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: No response body
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

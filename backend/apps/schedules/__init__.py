@@ -1,0 +1,1 @@
+"""Schedules Django app."""
