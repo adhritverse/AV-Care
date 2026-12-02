@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import AppProviders from "@/components/providers/AppProviders";
 import "./globals.css";
@@ -22,7 +23,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className="antialiased text-[#0F1F2E] bg-[#F7F9FB] font-sans selection:bg-[#1B56DB]/15 selection:text-[#1B56DB]">
-        <AppProviders>{children}</AppProviders>
+        <ClerkProvider>
+          <AppProviders>{children}</AppProviders>
+        </ClerkProvider>
       </body>
     </html>
   );

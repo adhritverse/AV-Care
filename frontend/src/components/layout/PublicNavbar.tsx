@@ -24,18 +24,18 @@ export default function PublicNavbar() {
   const roleDashboardHref = profile ? getDashboardPathForRole(profile.role) : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
+    <header className="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2.5 shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B56DB]"
+          className="flex items-center gap-2.5 shrink-0 min-h-[44px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
         >
-          <span className="w-8 h-8 rounded-lg bg-[#0F1F2E] text-white flex items-center justify-center relative">
+          <span className="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center relative">
             <span className="w-3.5 h-0.5 bg-white rounded-full absolute" />
-            <span className="w-0.5 h-3.5 bg-[#0D9488] rounded-full absolute" />
+            <span className="w-0.5 h-3.5 bg-sage-teal rounded-full absolute" />
           </span>
-          <span className="text-lg font-bold tracking-tight text-[#0F1F2E] whitespace-nowrap">
-            AV <span className="text-[#1B56DB]">Care</span>
+          <span className="text-lg font-bold tracking-tight text-ink whitespace-nowrap">
+            AV <span className="text-cobalt">Care</span>
           </span>
         </Link>
 
@@ -46,10 +46,10 @@ export default function PublicNavbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
                   active
-                    ? "text-[#1B56DB] bg-[#EFF4FF]"
-                    : "text-[#334155] hover:text-[#0F1F2E] hover:bg-[#F7F9FB]"
+                    ? "text-cobalt bg-cobalt-tint font-semibold"
+                    : "text-slate-body hover:text-ink hover:bg-daylight active:bg-slate-100"
                 }`}
               >
                 {item.label}
@@ -58,13 +58,13 @@ export default function PublicNavbar() {
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           <a
             href={HOSPITAL_INFO.phoneHref}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#B91C1C] bg-[#FEF2F2] hover:bg-red-100/70 whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold text-danger bg-danger-tint border border-red-200 hover:bg-red-100/80 active:bg-red-200/70 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
             title="24/7 Urgent Triage Desk"
           >
-            <Phone className="w-3.5 h-3.5" />
+            <Phone className="w-3.5 h-3.5 shrink-0" />
             <span>Triage Desk</span>
           </a>
 
@@ -72,16 +72,16 @@ export default function PublicNavbar() {
             <>
               <Link
                 href={roleDashboardHref}
-                className="px-3 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F7F9FB] text-xs font-semibold text-[#0F1F2E] whitespace-nowrap transition-colors"
+                className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-daylight active:bg-slate-100 text-xs font-semibold text-ink whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
               >
                 My Workspace
               </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-slate-body hover:text-danger hover:bg-danger-tint active:bg-red-100/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
                 <span>Sign Out</span>
               </button>
             </>
@@ -89,13 +89,13 @@ export default function PublicNavbar() {
             <>
               <Link
                 href="/sign-in"
-                className="px-3 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F7F9FB] text-xs font-semibold text-[#0F1F2E] whitespace-nowrap transition-colors"
+                className="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-daylight active:bg-slate-100 text-xs font-semibold text-ink whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
               >
                 Sign In
               </Link>
               <Link
                 href="/sign-up"
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#1B56DB] hover:bg-[#EFF4FF] whitespace-nowrap transition-colors"
+                className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-cobalt hover:bg-cobalt-tint active:bg-blue-100/70 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
               >
                 Patient Sign Up
               </Link>
@@ -104,7 +104,7 @@ export default function PublicNavbar() {
 
           <Link
             href={isSignedIn ? "/appointments/book" : "/sign-in"}
-            className="px-4 py-2 rounded-lg bg-[#1B56DB] hover:bg-[#1646B5] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+            className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-lg bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-sm font-semibold whitespace-nowrap shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
           >
             Book Appointment
           </Link>
@@ -115,31 +115,49 @@ export default function PublicNavbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
-          className="lg:hidden p-2 rounded-lg border border-[#E2E8F0] text-[#0F1F2E] cursor-pointer"
+          className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-hairline text-ink hover:bg-daylight active:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-[#E2E8F0] px-4 py-4 space-y-2">
-          {PUBLIC_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
+        <div className="lg:hidden bg-surface border-t border-hairline px-4 py-4 space-y-2">
+          {PUBLIC_NAV.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
+                  active
+                    ? "text-cobalt bg-cobalt-tint font-semibold"
+                    : "text-slate-body hover:bg-daylight hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <div className="pt-3 border-t border-hairline space-y-2.5">
+            <a
+              href={HOSPITAL_INFO.phoneHref}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#334155] hover:bg-[#F7F9FB]"
+              className="flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-lg bg-danger-tint border border-red-200 text-xs font-semibold text-danger hover:bg-red-100/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             >
-              {item.label}
-            </Link>
-          ))}
-          <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
+              <span className="inline-flex items-center gap-2">
+                <Phone className="w-4 h-4 shrink-0" />
+                <span>24/7 Urgent Triage Desk</span>
+              </span>
+              <span className="font-mono font-bold">{HOSPITAL_INFO.phoneDisplay}</span>
+            </a>
             {isSignedIn ? (
               <>
                 <Link
                   href={roleDashboardHref}
                   onClick={() => setMobileOpen(false)}
-                  className="block text-center py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#0F1F2E]"
+                  className="flex items-center justify-center min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-ink hover:bg-daylight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
                 >
                   Open My Workspace
                 </Link>
@@ -149,7 +167,7 @@ export default function PublicNavbar() {
                     setMobileOpen(false);
                     void logout();
                   }}
-                  className="w-full py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#B91C1C]"
+                  className="w-full min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-slate-body hover:text-danger hover:bg-danger-tint cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                 >
                   Sign Out
                 </button>
@@ -159,14 +177,14 @@ export default function PublicNavbar() {
                 <Link
                   href="/sign-in"
                   onClick={() => setMobileOpen(false)}
-                  className="text-center py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#0F1F2E]"
+                  className="flex items-center justify-center min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-ink hover:bg-daylight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/sign-up"
                   onClick={() => setMobileOpen(false)}
-                  className="text-center py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#1B56DB]"
+                  className="flex items-center justify-center min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-cobalt hover:bg-cobalt-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
                 >
                   Sign Up
                 </Link>
@@ -175,7 +193,7 @@ export default function PublicNavbar() {
             <Link
               href={isSignedIn ? "/appointments/book" : "/sign-in"}
               onClick={() => setMobileOpen(false)}
-              className="block text-center py-2.5 rounded-lg bg-[#1B56DB] text-white text-sm font-semibold"
+              className="flex items-center justify-center min-h-[44px] py-2.5 rounded-lg bg-cobalt hover:bg-cobalt-dark text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
             >
               Book Appointment
             </Link>

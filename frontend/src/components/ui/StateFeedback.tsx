@@ -33,13 +33,13 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center flex flex-col items-center justify-center">
-      <div className="w-11 h-11 rounded-xl bg-[#F6FAFD] border border-[#E2E8F0] flex items-center justify-center text-[#64748B] mb-3">
+    <div className="bg-surface border border-hairline rounded-2xl p-8 sm:p-10 text-center flex flex-col items-center justify-center shadow-xs">
+      <div className="w-12 h-12 rounded-2xl bg-cobalt-tint border border-cobalt/15 flex items-center justify-center text-cobalt mb-3.5">
         <Inbox className="w-5 h-5" />
       </div>
-      <h3 className="text-base font-semibold text-[#0A192F]">{title}</h3>
-      <p className="text-sm text-[#64748B] mt-1 max-w-md">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
+      <h3 className="text-base font-bold text-ink">{title}</h3>
+      <p className="text-sm text-slate-body mt-1.5 max-w-md leading-relaxed">{description}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

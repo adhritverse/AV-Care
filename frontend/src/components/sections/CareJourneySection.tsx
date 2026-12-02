@@ -85,93 +85,108 @@ export default function CareJourneySection() {
   const ActiveIcon = current.icon;
 
   return (
-    <section aria-labelledby="care-journey-heading" className="py-16 lg:py-24 bg-[#F2EFE9] border-y border-[#E2E8F0]">
+    <section aria-labelledby="care-journey-heading" className="py-16 lg:py-24 bg-daylight border-y border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0D9488]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-cobalt">
               The AV Care Journey
             </p>
-            <h2 id="care-journey-heading" className="text-2xl sm:text-3xl font-bold text-[#0F1F2E] tracking-tight">
+            <h2 id="care-journey-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
               Five clear steps from your first question to your consultation.
             </h2>
           </div>
-          <p className="text-sm text-[#334155] max-w-md">
+          <p className="text-sm text-slate-body max-w-md">
             Select any stage below to see what happens and how AV Care keeps every step predictable.
           </p>
         </div>
 
         {/* Interactive Stepper Rail */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" role="tablist" aria-label="Care Journey stages">
-          {CARE_JOURNEY_STEPS.map((step, idx) => {
-            const isActive = idx === activeIdx;
-            const StepIcon = step.icon;
-            return (
-              <button
-                key={step.number}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveIdx(idx)}
-                className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
-                  isActive
-                    ? "bg-white border-[#1B56DB] shadow-sm"
-                    : "bg-white/60 border-[#E2E8F0] hover:bg-white hover:border-[#CBD5E1]"
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span
-                    className={`font-mono text-xs font-semibold ${
-                      isActive ? "text-[#1B56DB]" : "text-[#64748B]"
-                    }`}
-                  >
-                    {step.number}
-                  </span>
-                  <StepIcon
-                    className={`w-4 h-4 ${isActive ? "text-[#1B56DB]" : "text-[#64748B]"}`}
-                  />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#0F1F2E]">{step.title}</p>
-                  <p className="text-xs text-[#64748B] mt-0.5">{step.shortLabel}</p>
-                </div>
-              </button>
-            );
-          })}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute top-1/2 inset-x-10 h-px bg-hairline -translate-y-1/2 pointer-events-none"
+          />
+          <div
+            className="relative z-10 grid grid-cols-2 lg:grid-cols-5 gap-3"
+            role="tablist"
+            aria-label="Care Journey stages"
+          >
+            {CARE_JOURNEY_STEPS.map((step, idx) => {
+              const isActive = idx === activeIdx;
+              const StepIcon = step.icon;
+              const isLast = idx === CARE_JOURNEY_STEPS.length - 1;
+              return (
+                <button
+                  key={step.number}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`text-left min-h-[88px] p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
+                    isLast ? "col-span-2 lg:col-span-1" : ""
+                  } ${
+                    isActive
+                      ? "bg-surface border-cobalt shadow-md ring-2 ring-cobalt/15"
+                      : "bg-surface/90 border-hairline hover:bg-surface hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span
+                      className={`font-mono text-xs font-semibold px-2 py-0.5 rounded-md ${
+                        isActive
+                          ? "bg-cobalt text-white"
+                          : "bg-daylight text-slate-body border border-hairline"
+                      }`}
+                    >
+                      {step.number}
+                    </span>
+                    <StepIcon
+                      className={`w-4 h-4 ${isActive ? "text-cobalt" : "text-slate-body"}`}
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-ink">{step.title}</p>
+                    <p className="text-xs text-slate-body mt-0.5">{step.shortLabel}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Active Stage Detail Panel */}
         <div
           role="tabpanel"
-          className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+          className="bg-surface border border-hairline rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs"
         >
           <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1B56DB]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
               <ActiveIcon className="w-4 h-4" />
               <span>
-                Step {current.number} — {current.title}
+                Step {current.number} &mdash; {current.title}
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-[#0F1F2E] tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
               {current.headline}
             </h3>
-            <p className="text-sm sm:text-base text-[#334155] leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-body leading-relaxed">
               {current.description}
             </p>
           </div>
 
-          <div className="lg:col-span-4 bg-[#F7F9FB] border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+          <div className="lg:col-span-4 bg-daylight border border-hairline rounded-xl p-5 space-y-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-cobalt">
                 What to expect next
               </p>
-              <p className="text-sm text-[#0F1F2E] mt-1.5 leading-relaxed">
+              <p className="text-sm text-ink mt-1.5 leading-relaxed">
                 {current.whatToExpect}
               </p>
             </div>
             <Link
               href={current.ctaHref}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1B56DB] hover:bg-[#1646B5] text-white text-sm font-semibold transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
             >
               <span>{current.ctaLabel}</span>
               <ArrowRight className="w-4 h-4" />

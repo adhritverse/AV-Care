@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -16,6 +17,8 @@
   --color-cobalt-tint: #EFF4FF;
   --color-sage-teal: #0D9488;
   --color-sage-tint: #F0FDFA;
+  --color-danger: #B91C1C;
+  --color-danger-tint: #FEF2F2;
 }
 
 :root {
@@ -57,4 +60,55 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+
+@keyframes av-halo-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+@keyframes av-tip-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes av-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-av-halo {
+  animation: av-halo-pulse 3.6s ease-in-out infinite;
+}
+
+.animate-av-tip {
+  animation: av-tip-fade 400ms ease-out both;
+}
+
+.animate-av-float {
+  animation: av-float 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-av-halo,
+  .animate-av-tip,
+  .animate-av-float {
+    animation: none !important;
+  }
 }

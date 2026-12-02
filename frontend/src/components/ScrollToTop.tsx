@@ -55,10 +55,10 @@ export default function ScrollToTop() {
       type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className="fixed bottom-6 right-6 z-40 flex items-center justify-center w-12 h-12 bg-white rounded-full shadow-lg border border-slate-100 cursor-pointer focus:outline-none transition-transform duration-200 hover:-translate-y-1 active:scale-95 group"
+      className="fixed bottom-20 right-4 sm:bottom-20 sm:right-6 z-40 flex items-center justify-center w-12 h-12 bg-surface rounded-full shadow-lg border border-hairline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 transition-transform duration-200 hover:-translate-y-1 active:scale-95 group"
     >
       {/* Scroll progress SVG circle */}
-      <svg className="absolute w-full h-full -rotate-90" viewBox="0 0 50 50">
+      <svg className="absolute w-full h-full -rotate-90" viewBox="0 0 50 50" aria-hidden="true">
         <circle
           cx="25"
           cy="25"
@@ -81,14 +81,14 @@ export default function ScrollToTop() {
         />
         <defs>
           <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0EA5E9" />
-            <stop offset="100%" stopColor="#2563EB" />
+            <stop offset="0%" stopColor="#0D9488" />
+            <stop offset="100%" stopColor="#1B56DB" />
           </linearGradient>
         </defs>
       </svg>
 
       {/* Icon */}
-      <ArrowUp className="w-5 h-5 text-secondary group-hover:text-primary transition-colors" />
+      <ArrowUp className="w-5 h-5 text-slate-body group-hover:text-cobalt transition-colors" />
     </button>
   );
 }

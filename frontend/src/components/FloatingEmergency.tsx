@@ -8,18 +8,22 @@ export default function FloatingEmergency() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 left-5 z-40 flex flex-col items-start">
+    <div className="fixed bottom-4 left-4 sm:bottom-5 sm:left-6 z-40 flex flex-col items-start max-w-[calc(100vw-2rem)]">
       {isOpen && (
-        <div className="mb-3 w-72 bg-white rounded-2xl shadow-lg border border-red-200 p-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
+        <div
+          role="dialog"
+          aria-label="24/7 Emergency Desk"
+          className="mb-3 w-72 max-w-[calc(100vw-2rem)] bg-surface rounded-2xl shadow-lg border border-red-200 p-4"
+        >
+          <div className="flex items-center justify-between pb-2.5 border-b border-hairline">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#DC2626]" />
-              <span className="font-semibold text-sm text-[#0A192F]">24/7 Emergency Desk</span>
+              <AlertCircle className="w-4 h-4 text-danger" />
+              <span className="font-semibold text-sm text-ink">24/7 Emergency Desk</span>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg text-[#64748B] hover:bg-slate-100 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-slate-body hover:bg-daylight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
               aria-label="Close emergency panel"
             >
               <X className="w-4 h-4" />
@@ -28,20 +32,20 @@ export default function FloatingEmergency() {
           <div className="pt-3 space-y-3">
             <a
               href={HOSPITAL_INFO.phoneHref}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-red-50 hover:bg-red-100/70 transition-colors"
+              className="flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-danger-tint hover:bg-red-100/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             >
               <div>
-                <span className="text-[11px] font-medium text-[#64748B] block">Urgent Triage & Ambulance</span>
-                <span className="font-mono font-bold text-sm text-[#DC2626]">
+                <span className="text-[11px] font-medium text-slate-body block">Urgent Triage &amp; Ambulance</span>
+                <span className="font-mono font-bold text-sm text-danger">
                   {HOSPITAL_INFO.phoneDisplay}
                 </span>
               </div>
-              <div className="p-2 rounded-lg bg-[#DC2626] text-white">
+              <div className="p-2 rounded-lg bg-danger text-white">
                 <Phone className="w-3.5 h-3.5" />
               </div>
             </a>
-            <div className="flex items-center gap-2 text-xs text-[#64748B]">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-slate-body">
+              <Clock className="w-3.5 h-3.5 text-cobalt shrink-0" />
               <span>{HOSPITAL_INFO.hours.emergency}</span>
             </div>
           </div>
@@ -51,10 +55,11 @@ export default function FloatingEmergency() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC2626] hover:bg-red-700 text-white text-xs font-semibold shadow-md transition-colors cursor-pointer"
+        aria-expanded={isOpen}
+        className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-danger hover:bg-red-800 active:scale-[0.98] text-white text-xs font-semibold shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
         aria-label="Toggle emergency contact"
       >
-        <Phone className="w-3.5 h-3.5" />
+        <Phone className="w-3.5 h-3.5 shrink-0" />
         <span>Emergency 24/7</span>
       </button>
     </div>
