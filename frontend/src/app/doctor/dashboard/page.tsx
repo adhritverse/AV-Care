@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { Calendar, CheckCircle2, Clock, FileText, Users, XCircle } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Calendar, Check, CheckCircle2, Clock, FileText, Users, X, XCircle } from "lucide-react";
 import DoctorShell from "@/components/layout/DoctorShell";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -11,20 +11,66 @@ import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/StateFeedb
 import { useAuthSession } from "@/components/providers/AuthSessionProvider";
 import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
+import { RejectAppointmentModal } from "@/features/operations/RejectAppointmentModal";
 import type { Appointment, Doctor } from "@/types/api";
 
 export default function DoctorDashboardPage() {
-  const { profile, getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
+  const queryClient = useQueryClient();
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [decisionMessage, setDecisionMessage] = useState("");
+  const [decisionError, setDecisionError] = useState("");
+  const [rejecting, setRejecting] = useState<Appointment | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+
+  const handleConfirmPending = async (appt: Appointment) => {
+    setDecisionError("");
+    setDecisionMessage("");
+    setDecidingId(appt.id);
+    try {
+      const token = await getFreshToken();
+      if (!token) throw new Error("Session expired.");
+      await healthcareApi.approveAppointment(token, appt.id, "Confirmed by assigned doctor");
+      setDecisionMessage(`Confirmed appointment ${appt.appointment_reference}.`);
+      void queryClient.invalidateQueries({ queryKey: ["dashboard", "doctor"] });
+      void queryClient.invalidateQueries({ queryKey: ["doctor"] });
+    } catch (err) {
+      setDecisionError(err instanceof ApiClientError ? err.message : "Failed to confirm appointment.");
+    } finally {
+      setDecidingId(null);
+    }
+  };
+
+  const handleRejectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejecting) return;
+    setDecisionError("");
+    setDecisionMessage("");
+    setDecidingId(rejecting.id);
+    try {
+      const token = await getFreshToken();
+      if (!token) throw new Error("Session expired.");
+      await healthcareApi.rejectAppointment(token, rejecting.id, rejectionReason.trim());
+      setDecisionMessage(`Declined appointment ${rejecting.appointment_reference}.`);
+      setRejecting(null);
+      setRejectionReason("");
+      void queryClient.invalidateQueries({ queryKey: ["dashboard", "doctor"] });
+      void queryClient.invalidateQueries({ queryKey: ["doctor"] });
+    } catch (err) {
+      setDecisionError(err instanceof ApiClientError ? err.message : "Failed to decline appointment.");
+    } finally {
+      setDecidingId(null);
+    }
+  };
 
   const dashQuery = useQuery({
     queryKey: ["dashboard", "doctor", profile?.id],
     enabled: Boolean(profile?.id),
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getDoctorDashboard(token);
-      return res.data;
-    },
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getDoctorDashboard(token);
+        return res.data;
+      }),
   });
 
   const payload = dashQuery.data as
@@ -163,21 +209,60 @@ export default function DoctorDashboardPage() {
                   Queue &rarr;
                 </Link>
               </div>
+              {decisionMessage && (
+                <p className="p-2.5 rounded-lg bg-[#F0FDF4] border border-emerald-200 text-[11px] font-medium text-[#15803D]">
+                  {decisionMessage}
+                </p>
+              )}
+              {decisionError && !rejecting && (
+                <p className="p-2.5 rounded-lg bg-[#FEF2F2] border border-red-200 text-[11px] text-[#B91C1C]">
+                  {decisionError}
+                </p>
+              )}
               {(payload?.pending_requests?.length ?? 0) === 0 ? (
                 <p className="text-xs text-[#64748B] py-4">No pending requests awaiting confirmation.</p>
               ) : (
                 <div className="divide-y divide-[#E2E8F0]">
                   {payload?.pending_requests?.map((appt) => (
-                    <div key={appt.id} className="py-2.5 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#0F1F2E] truncate">
-                          {appt.patient_name || appt.patient_id}
-                        </p>
-                        <p className="text-[11px] text-[#64748B] font-mono">
-                          {appt.date} {appt.start_time} &bull; {appt.appointment_reference}
-                        </p>
+                    <div key={appt.id} className="py-2.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <Link
+                            href={`/doctor/patients/${appt.patient_id}`}
+                            className="text-xs font-semibold text-[#0F1F2E] hover:text-[#1B56DB] truncate block"
+                          >
+                            {appt.patient_name || appt.patient_id}
+                          </Link>
+                          <p className="text-[11px] text-[#64748B] font-mono">
+                            {appt.date} {appt.start_time} &bull; {appt.appointment_reference}
+                          </p>
+                        </div>
+                        <StatusBadge status={appt.status} />
                       </div>
-                      <StatusBadge status={appt.status} />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={decidingId === appt.id}
+                          onClick={() => void handleConfirmPending(appt)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#15803D] hover:bg-emerald-800 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>{decidingId === appt.id ? "Saving..." : "Confirm"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={decidingId === appt.id}
+                          onClick={() => {
+                            setRejecting(appt);
+                            setRejectionReason("");
+                            setDecisionError("");
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 hover:bg-red-100 border border-red-200 disabled:opacity-50 text-[#B91C1C] text-[11px] font-semibold cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          <span>Reject</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -244,6 +329,15 @@ export default function DoctorDashboardPage() {
           </div>
         </div>
       )}
+      <RejectAppointmentModal
+        appointment={rejecting}
+        reason={rejectionReason}
+        onReasonChange={setRejectionReason}
+        onCancel={() => setRejecting(null)}
+        onSubmit={handleRejectSubmit}
+        busy={Boolean(rejecting && decidingId === rejecting.id)}
+        error={decisionError}
+      />
     </DoctorShell>
   );
 }

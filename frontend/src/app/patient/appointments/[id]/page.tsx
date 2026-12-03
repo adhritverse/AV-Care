@@ -17,7 +17,7 @@ export default function PatientAppointmentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [actionError, setActionError] = useState("");
@@ -28,13 +28,13 @@ export default function PatientAppointmentDetailPage({
   const [reason, setReason] = useState("");
 
   const detailQuery = useQuery({
-    queryKey: ["patient", "appointment", id],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getAppointment(token, id);
-      return res.data;
-    },
+    queryKey: ["patient", "appointment", profile?.id, id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getAppointment(token, id);
+        return res.data;
+      }),
   });
 
   const availQuery = useQuery({
@@ -148,6 +148,27 @@ export default function PatientAppointmentDetailPage({
                   <p className="text-[#0F1F2E] mt-0.5">{appt.reason}</p>
                 </div>
               </div>
+
+              {appt.status === "PENDING" || appt.status === "RESCHEDULE_REQUESTED" ? (
+                <div className="p-4 rounded-xl bg-[#FFFBEB] border border-amber-200 text-xs text-[#92400E] space-y-1">
+                  <p className="font-semibold">Awaiting Specialist Confirmation</p>
+                  <p>
+                    Your requested slot is reserved and pending confirmation from{" "}
+                    <strong>{appt.doctor_name || "your assigned doctor"}</strong> or the hospital
+                    care coordination desk.
+                  </p>
+                </div>
+              ) : null}
+
+              {appt.status === "REJECTED" && (
+                <div className="p-4 rounded-xl bg-[#FEF2F2] border border-red-200 text-xs text-[#B91C1C] space-y-1">
+                  <p className="font-semibold">Appointment Request Declined</p>
+                  <p>
+                    {appt.rejection_reason ||
+                      "This consultation request could not be confirmed by the doctor or hospital care desk. You may book another available slot."}
+                  </p>
+                </div>
+              )}
 
               {appt.consultation_notes && (
                 <div className="p-4 rounded-xl bg-[#F7F9FB] border border-[#E2E8F0] text-xs space-y-1">

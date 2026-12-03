@@ -13,15 +13,24 @@ import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
 import type { Appointment } from "@/types/api";
 
-const FILTER_OPTIONS = ["", "PENDING", "APPROVED", "RESCHEDULED", "COMPLETED", "CANCELLED", "REJECTED"];
+const FILTER_OPTIONS: { value: string; label: string }[] = [
+  { value: "", label: "All Visits" },
+  { value: "PENDING", label: "Pending Confirmation" },
+  { value: "APPROVED", label: "Confirmed" },
+  { value: "RESCHEDULED", label: "Rescheduled" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled" },
+  { value: "REJECTED", label: "Declined" },
+];
 
 export default function PatientAppointmentsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken } = useAuthSession();
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
   const query = useQuery({
-    queryKey: ["patient", "appointments", statusFilter, page],
+    queryKey: ["patient", "appointments", profile?.id, statusFilter, page],
+    enabled: Boolean(profile?.id),
     queryFn: async () => {
       const token = await getFreshToken();
       if (!token) throw new Error("Missing token.");
@@ -65,7 +74,16 @@ export default function PatientAppointmentsPage() {
     {
       key: "status",
       header: "Status",
-      render: (a) => <StatusBadge status={a.status} />,
+      render: (a) => (
+        <div className="space-y-1">
+          <StatusBadge status={a.status} />
+          {a.status === "REJECTED" && a.rejection_reason && (
+            <p className="text-[11px] text-[#B91C1C] max-w-[200px] truncate" title={a.rejection_reason}>
+              {a.rejection_reason}
+            </p>
+          )}
+        </div>
+      ),
     },
     {
       key: "detail",
@@ -88,21 +106,21 @@ export default function PatientAppointmentsPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {FILTER_OPTIONS.map((st) => (
+          {FILTER_OPTIONS.map((opt) => (
             <button
-              key={st || "ALL"}
+              key={opt.value || "ALL"}
               type="button"
               onClick={() => {
-                setStatusFilter(st);
+                setStatusFilter(opt.value);
                 setPage(1);
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                statusFilter === st
+                statusFilter === opt.value
                   ? "bg-[#1B56DB] text-white"
                   : "bg-white border border-[#E2E8F0] text-[#64748B]"
               }`}
             >
-              {st ? st.replace(/_/g, " ") : "All Visits"}
+              {opt.label}
             </button>
           ))}
         </div>

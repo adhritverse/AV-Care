@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Eye, Search } from "lucide-react";
+import { Check, CheckCircle2, Eye, Search, X } from "lucide-react";
 import DoctorShell from "@/components/layout/DoctorShell";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -12,10 +12,11 @@ import { useAuthSession } from "@/components/providers/AuthSessionProvider";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
+import { RejectAppointmentModal } from "@/features/operations/RejectAppointmentModal";
 import type { Appointment } from "@/types/api";
 
 export default function DoctorAppointmentsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [statusFilter, setStatusFilter] = useState("");
@@ -29,11 +30,16 @@ export default function DoctorAppointmentsPage() {
   const [targetStatus, setTargetStatus] = useState<"COMPLETED" | "NO_SHOW">("COMPLETED");
   const [diagnosis, setDiagnosis] = useState("");
   const [notes, setNotes] = useState("");
+  const [rejecting, setRejecting] = useState<Appointment | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [decisionMessage, setDecisionMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const apptsQuery = useQuery({
-    queryKey: ["doctor", "appointments", statusFilter, dateFilter, debouncedSearch, page],
+    queryKey: ["doctor", "appointments", profile?.id, statusFilter, dateFilter, debouncedSearch, page],
+    enabled: Boolean(profile?.id),
     queryFn: async () => {
       const token = await getFreshToken();
       if (!token) throw new Error("Missing token.");
@@ -48,8 +54,8 @@ export default function DoctorAppointmentsPage() {
   });
 
   const detailQuery = useQuery({
-    queryKey: ["doctor", "appointment-detail", inspectApptId],
-    enabled: Boolean(inspectApptId),
+    queryKey: ["doctor", "appointment-detail", profile?.id, inspectApptId],
+    enabled: Boolean(profile?.id && inspectApptId),
     queryFn: async () => {
       if (!inspectApptId) return null;
       const token = await getFreshToken();
@@ -84,6 +90,46 @@ export default function DoctorAppointmentsPage() {
       setActionError(err instanceof ApiClientError ? err.message : "Failed to complete appointment.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleConfirmPending = async (appt: Appointment) => {
+    setActionError("");
+    setDecisionMessage("");
+    setDecidingId(appt.id);
+    try {
+      const token = await getFreshToken();
+      if (!token) throw new Error("Session expired.");
+      await healthcareApi.approveAppointment(token, appt.id, "Confirmed by assigned doctor");
+      setDecisionMessage(`Confirmed appointment ${appt.appointment_reference}.`);
+      void queryClient.invalidateQueries({ queryKey: ["doctor"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard", "doctor"] });
+    } catch (err) {
+      setActionError(err instanceof ApiClientError ? err.message : "Failed to confirm appointment.");
+    } finally {
+      setDecidingId(null);
+    }
+  };
+
+  const handleRejectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejecting) return;
+    setActionError("");
+    setDecisionMessage("");
+    setDecidingId(rejecting.id);
+    try {
+      const token = await getFreshToken();
+      if (!token) throw new Error("Session expired.");
+      await healthcareApi.rejectAppointment(token, rejecting.id, rejectionReason.trim());
+      setDecisionMessage(`Declined appointment ${rejecting.appointment_reference}.`);
+      setRejecting(null);
+      setRejectionReason("");
+      void queryClient.invalidateQueries({ queryKey: ["doctor"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard", "doctor"] });
+    } catch (err) {
+      setActionError(err instanceof ApiClientError ? err.message : "Failed to decline appointment.");
+    } finally {
+      setDecidingId(null);
     }
   };
 
@@ -135,6 +181,32 @@ export default function DoctorAppointmentsPage() {
             <Eye className="w-3.5 h-3.5" />
             <span>Details</span>
           </button>
+          {(a.status === "PENDING" || a.status === "RESCHEDULE_REQUESTED") && (
+            <>
+              <button
+                type="button"
+                disabled={decidingId === a.id}
+                onClick={() => void handleConfirmPending(a)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#15803D] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{decidingId === a.id ? "Saving..." : "Confirm"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={decidingId === a.id}
+                onClick={() => {
+                  setRejecting(a);
+                  setRejectionReason("");
+                  setActionError("");
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 disabled:opacity-50 text-[#B91C1C] text-xs font-semibold cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Reject</span>
+              </button>
+            </>
+          )}
           {(a.status === "APPROVED" || a.status === "RESCHEDULED") && (
             <button
               type="button"
@@ -173,10 +245,11 @@ export default function DoctorAppointmentsPage() {
               className="px-3 py-2 rounded-lg border border-[#E2E8F0] bg-[#F7F9FB] text-xs font-semibold"
             >
               <option value="">All Statuses</option>
-              <option value="APPROVED">Approved</option>
+              <option value="PENDING">Pending Confirmation</option>
+              <option value="APPROVED">Confirmed</option>
               <option value="RESCHEDULED">Rescheduled</option>
-              <option value="PENDING">Pending</option>
               <option value="COMPLETED">Completed</option>
+              <option value="REJECTED">Declined</option>
               <option value="NO_SHOW">No Show</option>
               <option value="CANCELLED">Cancelled</option>
             </select>
@@ -204,6 +277,18 @@ export default function DoctorAppointmentsPage() {
             />
           </div>
         </div>
+
+        {decisionMessage && (
+          <div className="p-3.5 rounded-xl bg-[#F0FDF4] border border-emerald-200 text-xs font-medium text-[#15803D]">
+            {decisionMessage}
+          </div>
+        )}
+
+        {actionError && !completing && !rejecting && (
+          <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-red-200 text-xs text-[#B91C1C]">
+            {actionError}
+          </div>
+        )}
 
         {apptsQuery.isError ? (
           <ErrorState
@@ -276,11 +361,49 @@ export default function DoctorAppointmentsPage() {
                       </div>
                     ))}
                   </div>
+                  {(detailQuery.data.appt.status === "PENDING" ||
+                    detailQuery.data.appt.status === "RESCHEDULE_REQUESTED") && (
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E2E8F0]">
+                      <button
+                        type="button"
+                        disabled={decidingId === detailQuery.data.appt.id}
+                        onClick={() => void handleConfirmPending(detailQuery.data!.appt)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#15803D] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Confirm Appointment</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={decidingId === detailQuery.data.appt.id}
+                        onClick={() => {
+                          setRejecting(detailQuery.data!.appt);
+                          setInspectApptId(null);
+                          setRejectionReason("");
+                          setActionError("");
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[#B91C1C] text-xs font-semibold cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Reject Request</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : null}
             </div>
           </div>
         )}
+
+        <RejectAppointmentModal
+          appointment={rejecting}
+          reason={rejectionReason}
+          onReasonChange={setRejectionReason}
+          onCancel={() => setRejecting(null)}
+          onSubmit={handleRejectSubmit}
+          busy={Boolean(rejecting && decidingId === rejecting.id)}
+          error={actionError}
+        />
 
         {completing && (
           <div className="fixed inset-0 z-50 bg-[#0F1F2E]/50 flex items-center justify-center p-4">

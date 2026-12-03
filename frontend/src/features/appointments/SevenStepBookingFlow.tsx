@@ -64,9 +64,22 @@ export default function SevenStepBookingFlow() {
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
   const [packageName, setPackageName] = useState(initialPackageParam);
-  const [submitting, setSubmitting] = useState(false);
+  const [bookingPhase, setBookingPhase] = useState<
+    "idle" | "submitting" | "verifying" | "unconfirmed" | "failed"
+  >("idle");
   const [submitError, setSubmitError] = useState("");
   const [confirmedAppointment, setConfirmedAppointment] = useState<Appointment | null>(null);
+  const createRequestKey = () =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `bk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const [bookingRequestKey, setBookingRequestKey] = useState<string>(() => createRequestKey());
+
+  const resetAttemptKey = () => {
+    setBookingRequestKey(createRequestKey());
+    setBookingPhase("idle");
+    setSubmitError("");
+  };
 
   const departmentsQuery = useQuery({
     queryKey: ["public", "departments"],
@@ -135,28 +148,73 @@ export default function SevenStepBookingFlow() {
     return true;
   };
 
-  const handleConfirm = async () => {
+  const verifyPersistedBooking = async (key: string) => {
+    setBookingPhase("verifying");
     setSubmitError("");
-    setSubmitting(true);
+    try {
+      const token = await getFreshToken();
+      if (!token) throw new Error("Please sign in again to verify booking status.");
+      let res = await healthcareApi.lookupAppointmentByIdempotencyKey(token, key);
+      if (!res.data.found) {
+        await new Promise((r) => setTimeout(r, 600));
+        res = await healthcareApi.lookupAppointmentByIdempotencyKey(token, key);
+      }
+      if (res.data.found && res.data.appointment) {
+        setConfirmedAppointment(res.data.appointment);
+        setBookingPhase("idle");
+        void queryClient.invalidateQueries({ queryKey: ["patient"] });
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+        return;
+      }
+      setBookingPhase("failed");
+      setSubmitError(
+        "The server confirmed that your previous request did not create an appointment. You may safely retry."
+      );
+    } catch {
+      setBookingPhase("unconfirmed");
+      setSubmitError(
+        "Booking status is still unconfirmed due to a connection delay. Check status below before attempting another booking."
+      );
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (bookingPhase === "submitting" || bookingPhase === "verifying") return;
+    setSubmitError("");
+    setBookingPhase("submitting");
     try {
       const token = await getFreshToken();
       if (!token) throw new Error("Please sign in again to complete your booking.");
-      const res = await healthcareApi.bookAppointment(token, {
-        department_id: departmentId,
-        doctor_id: doctorId,
-        date: selectedDate,
-        start_time: selectedSlot,
-        reason: reason.trim(),
-        notes: notes.trim() || undefined,
-        package_name: packageName || undefined,
-      });
+      const res = await healthcareApi.bookAppointment(
+        token,
+        {
+          department_id: departmentId,
+          doctor_id: doctorId,
+          date: selectedDate,
+          start_time: selectedSlot,
+          reason: reason.trim(),
+          notes: notes.trim() || undefined,
+          package_name: packageName || undefined,
+        },
+        { idempotencyKey: bookingRequestKey }
+      );
       setConfirmedAppointment(res.data);
-      await queryClient.invalidateQueries({ queryKey: ["patient"] });
-      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      setBookingPhase("idle");
+      void queryClient.invalidateQueries({ queryKey: ["patient"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     } catch (err) {
+      const isTimeoutOrNetwork =
+        (err instanceof ApiClientError && (err.status === 408 || err.code === "REQUEST_TIMEOUT")) ||
+        !(err instanceof ApiClientError);
+      if (isTimeoutOrNetwork) {
+        await verifyPersistedBooking(bookingRequestKey);
+        return;
+      }
+      if (err instanceof ApiClientError && err.status === 409) {
+        void availabilityQuery.refetch();
+      }
+      setBookingPhase("failed");
       setSubmitError(err instanceof ApiClientError ? err.message : "Could not book appointment.");
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -175,8 +233,9 @@ export default function SevenStepBookingFlow() {
           </div>
           <h2 className="text-2xl font-bold text-[#0F1F2E]">Appointment Request Submitted</h2>
           <p className="text-sm text-[#64748B]">
-            Your time slot has been atomically reserved while hospital coordination reviews your
-            confirmation request.
+            Your time slot has been atomically reserved. Your assigned specialist (
+            <strong className="text-[#0F1F2E]">{selectedDoc?.name || confirmedAppointment.doctor_name || "your doctor"}</strong>)
+            or the hospital care desk will review and confirm your appointment shortly.
           </p>
         </div>
 
@@ -254,7 +313,32 @@ export default function SevenStepBookingFlow() {
       </div>
 
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6">
-        {submitError && (
+        {bookingPhase === "verifying" && (
+          <div className="p-3.5 rounded-xl bg-[#EFF4FF] border border-blue-200 text-xs text-[#1B56DB] font-medium">
+            Verifying booking status with AV Care server... Please do not submit again yet.
+          </div>
+        )}
+        {bookingPhase === "unconfirmed" && (
+          <div className="p-4 rounded-xl bg-[#FFFBEB] border border-amber-200 text-xs text-[#B45309] space-y-2.5">
+            <p className="font-semibold">{submitError}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void verifyPersistedBooking(bookingRequestKey)}
+                className="px-3 py-1.5 rounded-lg bg-[#B45309] text-white font-semibold cursor-pointer"
+              >
+                Check Booking Status
+              </button>
+              <Link
+                href="/patient/appointments"
+                className="px-3 py-1.5 rounded-lg border border-amber-300 text-[#92400E] font-semibold"
+              >
+                View My Appointments
+              </Link>
+            </div>
+          </div>
+        )}
+        {bookingPhase === "failed" && submitError && (
           <p className="p-3.5 rounded-xl bg-[#FEF2F2] border border-red-200 text-xs text-[#B91C1C]">
             {submitError}
           </p>
@@ -512,8 +596,11 @@ export default function SevenStepBookingFlow() {
         <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
           <button
             type="button"
-            disabled={step === 1 || submitting}
-            onClick={() => setStep((s) => Math.max(1, s - 1))}
+            disabled={step === 1 || bookingPhase === "submitting" || bookingPhase === "verifying"}
+            onClick={() => {
+              resetAttemptKey();
+              setStep((s) => Math.max(1, s - 1));
+            }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#334155] disabled:opacity-40 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -533,12 +620,24 @@ export default function SevenStepBookingFlow() {
           ) : (
             <button
               type="button"
-              disabled={submitting}
+              disabled={
+                bookingPhase === "submitting" ||
+                bookingPhase === "verifying" ||
+                bookingPhase === "unconfirmed"
+              }
               onClick={() => void handleConfirm()}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#0D9488] hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4" />
-              <span>{submitting ? "Booking Slot..." : "Confirm Appointment"}</span>
+              <span>
+                {bookingPhase === "verifying"
+                  ? "Verifying Status..."
+                  : bookingPhase === "submitting"
+                  ? "Booking Slot..."
+                  : bookingPhase === "failed"
+                  ? "Retry Confirm Appointment"
+                  : "Confirm Appointment"}
+              </span>
             </button>
           )}
         </div>

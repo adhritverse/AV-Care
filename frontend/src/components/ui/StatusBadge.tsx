@@ -15,7 +15,7 @@ const BADGE_STYLES: Record<string, string> = {
 };
 
 const FRIENDLY_LABELS: Record<string, string> = {
-  PENDING: "Awaiting Confirmation",
+  PENDING: "Pending Doctor Confirmation",
   APPROVED: "Confirmed",
   RESCHEDULED: "Rescheduled",
   COMPLETED: "Completed",
