@@ -33,11 +33,11 @@ export default function PackagesPage() {
       <section className="pt-6 pb-10 sm:pt-8 sm:pb-12 bg-daylight">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
-            <p className="lg:hidden text-xs font-medium text-slate-muted mb-2">
+            <p className="lg:hidden text-xs font-medium text-slate-muted mb-1">
               Swipe to compare
             </p>
 
-            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-2 lg:overflow-visible lg:pb-0 lg:pt-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-stretch">
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pt-4 pb-2 lg:overflow-visible lg:pb-0 lg:pt-4 lg:grid lg:grid-cols-3 lg:grid-rows-[auto_auto_auto_auto_auto_1fr_auto] lg:gap-x-6 lg:gap-y-0">
               {HEALTH_PACKAGES.map((pkg, index) => {
                 const titleId = `package-title-${pkg.slug}`;
                 const isFeatured = Boolean(pkg.highlighted);
@@ -47,101 +47,57 @@ export default function PackagesPage() {
                     key={pkg.slug}
                     id={`package-${pkg.slug}`}
                     aria-labelledby={titleId}
-                    className={`relative min-w-[85%] sm:min-w-[68%] lg:min-w-0 snap-center shrink-0 flex flex-col h-full p-6 sm:p-7 rounded-3xl border motion-safe:transition-colors ${
+                    className={`relative min-w-[85%] sm:min-w-[68%] lg:min-w-0 snap-center shrink-0 flex flex-col lg:grid lg:grid-rows-subgrid lg:row-span-7 p-6 lg:p-7 rounded-3xl motion-safe:transition motion-safe:duration-200 ${
                       isFeatured
-                        ? "order-first lg:order-none bg-ink border-ink text-white shadow-md lg:-translate-y-3 lg:shadow-xl"
-                        : "bg-surface border-hairline text-ink shadow-xs hover:border-cobalt/40"
+                        ? "order-first lg:order-none border-2 border-cobalt bg-blue-50/40 shadow-lg shadow-cobalt/10 lg:-translate-y-2"
+                        : "bg-surface border border-hairline shadow-xs motion-safe:hover:-translate-y-1 hover:border-cobalt/40"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-6 right-6 font-mono text-5xl font-bold leading-none select-none ${
-                        isFeatured ? "text-white/10" : "text-ink/10"
-                      }`}
-                    >
-                      0{index + 1}
-                    </span>
-
-                    <div className="min-h-[28px] flex items-center pr-14">
-                      {isFeatured ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-cobalt text-white text-[11px] font-semibold uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-2">
+                      {isFeatured && (
+                        <span className="absolute -top-3 left-6 inline-flex items-center px-3 py-0.5 rounded-full bg-cobalt text-white text-[11px] font-semibold uppercase tracking-wider shadow-xs">
                           {pkg.tierLabel}
                         </span>
-                      ) : (
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cobalt">
-                          {pkg.tierLabel}
-                        </p>
                       )}
+                      <span className="text-xs font-semibold uppercase tracking-wide text-cobalt">
+                        {pkg.tierLabel}
+                      </span>
+                      <span className="text-xs font-medium uppercase tracking-wide text-slate-body">
+                        Tier {index + 1}
+                      </span>
                     </div>
 
                     <h2
                       id={titleId}
-                      className={`mt-3 text-xl font-bold tracking-tight leading-snug lg:min-h-[3.5rem] ${
-                        isFeatured ? "text-white" : "text-ink"
-                      }`}
+                      className="mt-2.5 text-xl font-semibold text-ink tracking-tight leading-snug"
                     >
                       {pkg.name}
                     </h2>
 
-                    <p
-                      className={`mt-2.5 flex items-start gap-2 text-sm font-medium leading-snug lg:min-h-[2.5rem] ${
-                        isFeatured ? "text-slate-300" : "text-slate-body"
-                      }`}
-                    >
-                      <Clock
-                        className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          isFeatured ? "text-blue-300" : "text-cobalt"
-                        }`}
-                        aria-hidden="true"
-                      />
+                    <p className="mt-1 flex items-start gap-2 text-sm font-medium text-slate-body leading-snug">
+                      <Clock className="w-4 h-4 shrink-0 mt-0.5 text-cobalt" aria-hidden="true" />
                       <span>{pkg.durationEstimate}</span>
                     </p>
 
-                    <p
-                      className={`mt-3 text-sm leading-relaxed line-clamp-3 lg:min-h-[4.25rem] ${
-                        isFeatured ? "text-slate-300" : "text-slate-body"
-                      }`}
-                    >
+                    <p className="mt-3 text-sm text-slate-body leading-relaxed">
                       {pkg.summary}
                     </p>
 
-                    <p
-                      className={`mt-3 flex items-start gap-2 text-sm leading-relaxed lg:min-h-[4.25rem] ${
-                        isFeatured ? "text-slate-300" : "text-slate-body"
-                      }`}
-                    >
-                      <Users
-                        className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          isFeatured ? "text-blue-300" : "text-cobalt"
-                        }`}
-                        aria-hidden="true"
-                      />
+                    <p className="mt-3 flex items-start gap-2 text-sm text-slate-body leading-relaxed">
+                      <Users className="w-4 h-4 shrink-0 mt-0.5 text-cobalt" aria-hidden="true" />
                       <span>
-                        <strong className={`font-semibold ${isFeatured ? "text-white" : "text-ink"}`}>
-                          For:
-                        </strong>{" "}
-                        {pkg.eligibility}
+                        <strong className="font-medium text-ink">For:</strong> {pkg.eligibility}
                       </span>
                     </p>
 
-                    <ul
-                      className={`mt-4 divide-y border-t ${
-                        isFeatured
-                          ? "divide-white/15 border-white/15"
-                          : "divide-hairline border-hairline"
-                      }`}
-                    >
+                    <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
                       {pkg.includedServices.map((item) => (
                         <li
                           key={item}
-                          className={`py-2 flex items-start gap-2 text-sm leading-snug ${
-                            isFeatured ? "text-slate-200" : "text-ink"
-                          }`}
+                          className="py-2 flex items-start gap-2 text-sm text-slate-body leading-snug"
                         >
                           <Check
-                            className={`w-4 h-4 shrink-0 mt-0.5 ${
-                              isFeatured ? "text-teal-300" : "text-sage-teal"
-                            }`}
+                            className="w-4 h-4 shrink-0 mt-0.5 text-sage-teal"
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -152,8 +108,10 @@ export default function PackagesPage() {
                     <div className="mt-auto pt-5">
                       <Link
                         href={`/appointments/book?package=${encodeURIComponent(pkg.name)}`}
-                        className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
-                          isFeatured ? "focus-visible:ring-offset-ink" : "focus-visible:ring-offset-surface"
+                        className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
+                          isFeatured
+                            ? "bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white"
+                            : "bg-surface border border-cobalt text-cobalt hover:bg-cobalt-tint active:bg-cobalt-tint"
                         }`}
                       >
                         <span>Book This Package</span>
