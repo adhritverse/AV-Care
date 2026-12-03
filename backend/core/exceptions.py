@@ -1,22 +1,8 @@
-"""Centralized application exceptions and DRF exception handler."""
-import logging
+"""Lightweight application exception definitions (independent of DRF views)."""
 from typing import Any, Optional
+
 from rest_framework import status
-from rest_framework.exceptions import (
-    APIException,
-    AuthenticationFailed,
-    MethodNotAllowed,
-    NotAuthenticated,
-    NotFound,
-    PermissionDenied,
-    Throttled,
-    ValidationError,
-)
-from rest_framework.views import exception_handler as drf_exception_handler
-
-from core.responses import error_response
-
-logger = logging.getLogger("av_care")
+from rest_framework.exceptions import APIException
 
 
 class AppException(APIException):
@@ -75,93 +61,3 @@ class ServiceUnavailableException(AppException):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = "SERVICE_UNAVAILABLE"
     default_detail = "Dependent service is temporarily unavailable."
-
-
-def _normalize_drf_errors(detail: Any) -> dict[str, Any]:
-    if isinstance(detail, dict):
-        return {
-            str(k): v if isinstance(v, list) else [str(v)]
-            for k, v in detail.items()
-        }
-    if isinstance(detail, list):
-        return {"non_field_errors": [str(item) for item in detail]}
-    return {"detail": [str(detail)]}
-
-
-def custom_exception_handler(exc: Exception, context: dict[str, Any]):
-    """Map all DRF and domain exceptions into the SRS standard error envelope."""
-    if isinstance(exc, AppException):
-        return error_response(
-            message=exc.message,
-            errors=exc.errors,
-            code=exc.error_code,
-            status_code=exc.status_code,
-        )
-
-    if isinstance(exc, ValidationError):
-        return error_response(
-            message="Validation failed",
-            errors=_normalize_drf_errors(exc.detail),
-            code="VALIDATION_ERROR",
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
-
-    if isinstance(exc, (NotAuthenticated, AuthenticationFailed)):
-        return error_response(
-            message=str(getattr(exc, "detail", "Authentication failed.")),
-            errors={},
-            code="UNAUTHORIZED",
-            status_code=status.HTTP_401_UNAUTHORIZED,
-        )
-
-    if isinstance(exc, PermissionDenied):
-        return error_response(
-            message=str(getattr(exc, "detail", "Permission denied.")),
-            errors={},
-            code="FORBIDDEN",
-            status_code=status.HTTP_403_FORBIDDEN,
-        )
-
-    if isinstance(exc, NotFound):
-        return error_response(
-            message=str(getattr(exc, "detail", "Resource not found.")),
-            errors={},
-            code="NOT_FOUND",
-            status_code=status.HTTP_404_NOT_FOUND,
-        )
-
-    if isinstance(exc, MethodNotAllowed):
-        return error_response(
-            message=str(getattr(exc, "detail", "Method not allowed.")),
-            errors={},
-            code="METHOD_NOT_ALLOWED",
-            status_code=status.HTTP_405_METHOD_NOT_ALLOWED,
-        )
-
-    if isinstance(exc, Throttled):
-        return error_response(
-            message="Rate limit exceeded. Please try again later.",
-            errors={"retry_after": [str(exc.wait)]} if exc.wait else {},
-            code="RATE_LIMITED",
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
-
-    response = drf_exception_handler(exc, context)
-    if response is not None:
-        return error_response(
-            message="Request failed",
-            errors=_normalize_drf_errors(response.data),
-            code="API_ERROR",
-            status_code=response.status_code,
-        )
-
-    # Unhandled server error: log safely without leaking stack traces or sensitive data to clients.
-    request = context.get("request")
-    path = getattr(request, "path", "unknown")
-    logger.exception("Unhandled server exception on path=%s", path)
-    return error_response(
-        message="An internal server error occurred.",
-        errors={},
-        code="INTERNAL_SERVER_ERROR",
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-    )

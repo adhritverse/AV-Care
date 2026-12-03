@@ -1,7 +1,7 @@
 """Base repository providing standardized, bounded PyMongo CRUD operations."""
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Optional, TypeVar
-from pymongo import ASCENDING, DESCENDING, ReturnDocument
+from pymongo import DESCENDING, ReturnDocument
 from pymongo.collection import Collection
 
 from core.validators import serialize_doc, to_object_id, utc_now

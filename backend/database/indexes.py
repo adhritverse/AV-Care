@@ -27,6 +27,7 @@ COLLECTION_INDEXES: dict[str, list[IndexModel]] = {
     ],
     "appointments": [
         IndexModel([("appointment_reference", ASCENDING)], unique=True, name="uniq_appointments_reference"),
+        IndexModel([("idempotency_key", ASCENDING)], unique=True, sparse=True, name="uniq_appointments_idempotency_key"),
         IndexModel([("patient_id", ASCENDING), ("date", DESCENDING)], name="idx_appointments_patient_date"),
         IndexModel([("doctor_id", ASCENDING), ("date", ASCENDING), ("start_time", ASCENDING)], name="idx_appointments_doctor_slot"),
         IndexModel([("department_id", ASCENDING), ("status", ASCENDING)], name="idx_appointments_dept_status"),

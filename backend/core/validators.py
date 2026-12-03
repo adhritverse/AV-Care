@@ -1,9 +1,10 @@
 """Shared validation and serialization helpers."""
 import re
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Optional
 from bson import ObjectId
 from bson.errors import InvalidId
+from core.exceptions import ValidationException
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -18,9 +19,26 @@ def utc_now_iso() -> str:
     return utc_now().isoformat()
 
 
-def to_object_id(value: str, field_name: str = "id") -> ObjectId:
-    from core.exceptions import ValidationException
+def parse_utc_datetime(value: Any) -> Optional[datetime]:
+    """Parse an ISO timestamp string or datetime safely as UTC, returning None if malformed."""
+    if value is None:
+        return None
+    dt: Optional[datetime] = None
+    if isinstance(value, datetime):
+        dt = value
+    elif isinstance(value, str):
+        try:
+            dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    else:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
 
+
+def to_object_id(value: str, field_name: str = "id") -> ObjectId:
     try:
         return ObjectId(str(value))
     except (InvalidId, TypeError) as exc:
@@ -39,8 +57,6 @@ def is_valid_object_id(value: str) -> bool:
 
 
 def validate_date_str(value: str, field_name: str = "date") -> str:
-    from core.exceptions import ValidationException
-
     if not isinstance(value, str) or not DATE_RE.match(value):
         raise ValidationException(
             message="Validation failed",
@@ -57,8 +73,6 @@ def validate_date_str(value: str, field_name: str = "date") -> str:
 
 
 def validate_time_str(value: str, field_name: str = "time") -> str:
-    from core.exceptions import ValidationException
-
     if not isinstance(value, str) or not TIME_RE.match(value):
         raise ValidationException(
             message="Validation failed",

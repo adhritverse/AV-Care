@@ -46,15 +46,25 @@ def get_mongo_client() -> MongoClient:
             _client = mongomock.MongoClient()
         else:
             logger.info("Initializing PyMongo client with connection pooling.")
+            tls_kwargs: dict[str, object] = {}
+            try:
+                import certifi
+
+                tls_kwargs["tlsCAFile"] = certifi.where()
+            except ImportError:
+                pass
             _client = MongoClient(
                 uri,
                 maxPoolSize=50,
-                minPoolSize=2,
+                minPoolSize=0,
                 maxIdleTimeMS=45000,
+                heartbeatFrequencyMS=10000,
                 serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=5000,
+                connectTimeoutMS=10000,
                 socketTimeoutMS=10000,
                 retryWrites=True,
+                retryReads=True,
+                **tls_kwargs,
             )
     return _client
 
@@ -63,12 +73,18 @@ def _all_critical_indexes_present(db: Database) -> bool:
     """Quickly verify whether all required unique indexes already exist across critical collections."""
     from concurrent.futures import ThreadPoolExecutor
 
+    # Warm one primary socket first so Atlas TLS 1.3 handshake completes before parallel reads.
+    items = list(CRITICAL_UNIQUE_INDEXES.items())
+    first_col, first_idx = items[0]
+    if first_idx not in db[first_col].index_information():
+        return False
+
     def _has_idx(item: tuple[str, str]) -> bool:
         col_name, idx_name = item
         return idx_name in db[col_name].index_information()
 
-    with ThreadPoolExecutor(max_workers=4, thread_name_prefix="avcare-idxchk") as pool:
-        return all(pool.map(_has_idx, CRITICAL_UNIQUE_INDEXES.items()))
+    with ThreadPoolExecutor(max_workers=3, thread_name_prefix="avcare-idxchk") as pool:
+        return all(pool.map(_has_idx, items[1:]))
 
 
 def get_database() -> Database:
