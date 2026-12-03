@@ -17,7 +17,9 @@ from core.exceptions import (
     NotFoundException,
     ValidationException,
 )
-from core.validators import to_object_id, utc_now, validate_date_str, validate_time_str
+from bson import ObjectId
+from core.validators import utc_now, validate_date_str, validate_time_str
+from database.base_repository import run_parallel_reads
 from database.connection import get_collection
 from apps.appointments.repository import AppointmentRepository, SlotReservationRepository
 from apps.audit_logs.services import record_audit_event
@@ -54,8 +56,23 @@ def _generate_reference(date_str: str) -> str:
     return f"AVC-{compact}-{suffix}"
 
 
+def _scope_idempotency_key(actor: ClerkUser, raw_key: str) -> str:
+    clean = (raw_key or "").strip()
+    if not clean:
+        return ""
+    return f"{actor.id}:{clean[:128]}"
+
+
 def _resolve_patient_for_booking(actor: ClerkUser, requested_patient_id: str) -> dict[str, Any]:
     if actor.role == ROLE_PATIENT:
+        if actor.patient_id:
+            return {
+                "id": actor.patient_id,
+                "user_id": actor.id,
+                "name": actor.name,
+                "email": actor.email,
+                "phone": actor.phone,
+            }
         patient = _patient_repo.find_by_user_id(actor.id)
         if not patient:
             patient = _patient_repo.insert_one(
@@ -69,7 +86,12 @@ def _resolve_patient_for_booking(actor: ClerkUser, requested_patient_id: str) ->
                     "profile_image": "",
                 }
             )
-        return _patient_repo.enrich_with_user(patient) or patient
+        return {
+            **patient,
+            "name": actor.name or patient.get("name", ""),
+            "email": actor.email or patient.get("email", ""),
+            "phone": actor.phone or patient.get("phone", ""),
+        }
 
     if actor.role in (ROLE_ADMIN, ROLE_SUPER_ADMIN):
         if not requested_patient_id:
@@ -82,7 +104,12 @@ def _resolve_patient_for_booking(actor: ClerkUser, requested_patient_id: str) ->
     raise ForbiddenException("Doctors cannot create patient appointment bookings.")
 
 
-def _validate_slot_against_schedule(doctor_id: str, date_str: str, start_time: str) -> dict[str, str]:
+def _validate_slot_against_schedule(
+    doctor_id: str,
+    date_str: str,
+    start_time: str,
+    schedule: Optional[dict[str, Any]] = None,
+) -> dict[str, str]:
     validate_date_str(date_str, "date")
     validate_time_str(start_time, "start_time")
 
@@ -90,11 +117,11 @@ def _validate_slot_against_schedule(doctor_id: str, date_str: str, start_time: s
     if date_str < today_str:
         raise ValidationException("Validation failed", errors={"date": ["Cannot book or reschedule to a past date."]})
 
-    schedule = _schedule_repo.find_active_for_doctor(doctor_id)
-    if not schedule:
+    resolved_schedule = schedule if schedule is not None else _schedule_repo.find_active_for_doctor(doctor_id)
+    if not resolved_schedule:
         raise ValidationException("Validation failed", errors={"doctor_id": ["Doctor has no active consultation schedule."]})
 
-    slots = compute_schedule_slots(schedule, date_str)
+    slots = compute_schedule_slots(resolved_schedule, date_str)
     matching = next((s for s in slots if s["start_time"] == start_time), None)
     if not matching:
         raise ValidationException(
@@ -102,6 +129,17 @@ def _validate_slot_against_schedule(doctor_id: str, date_str: str, start_time: s
             errors={"start_time": ["Selected time slot is outside the doctor's available working hours."]},
         )
     return matching
+
+
+def find_booking_by_idempotency_key(actor: ClerkUser, raw_key: str) -> Optional[dict[str, Any]]:
+    scoped_key = _scope_idempotency_key(actor, raw_key)
+    if not scoped_key:
+        raise ValidationException("Validation failed", errors={"idempotency_key": ["idempotency_key is required."]})
+    appt = _appt_repo.find_one({"idempotency_key": scoped_key})
+    if not appt:
+        return None
+    assert_can_view_appointment(actor, appt)
+    return appt
 
 
 def assert_can_view_appointment(actor: ClerkUser, appt: dict[str, Any]) -> None:
@@ -119,16 +157,42 @@ def assert_can_view_appointment(actor: ClerkUser, appt: dict[str, Any]) -> None:
     raise ForbiddenException("Access denied.")
 
 
-def book_appointment(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
+def book_appointment(
+    actor: ClerkUser,
+    data: dict[str, Any],
+    idempotency_key: str = "",
+    return_replay_flag: bool = False,
+) -> Any:
     """
-    Create an appointment with atomic slot reservation to eliminate double-booking races.
+    Create an appointment with atomic slot reservation and optional idempotency key deduplication.
+    Reads pre-flight records in parallel to minimize database round-trips.
     """
-    patient = _resolve_patient_for_booking(actor, data.get("patient_id", ""))
-    dept = _dept_repo.find_by_id_or_slug(data["department_id"])
+    scoped_key = _scope_idempotency_key(actor, idempotency_key)
+    doctor_param = str(data["doctor_id"]).strip()
+
+    preflight_tasks: dict[str, Any] = {
+        "patient": lambda: _resolve_patient_for_booking(actor, data.get("patient_id", "")),
+        "dept": lambda: _dept_repo.find_by_id_or_slug(data["department_id"]),
+        "doctor": lambda: _doctor_repo.find_by_id_or_slug(doctor_param),
+    }
+    if ObjectId.is_valid(doctor_param):
+        preflight_tasks["schedule"] = lambda: _schedule_repo.find_active_for_doctor(doctor_param)
+    if scoped_key:
+        preflight_tasks["existing"] = lambda: _appt_repo.find_one({"idempotency_key": scoped_key})
+
+    preflight = run_parallel_reads(preflight_tasks)
+
+    existing = preflight.get("existing")
+    if existing:
+        assert_can_view_appointment(actor, existing)
+        return (existing, True) if return_replay_flag else existing
+
+    patient = preflight["patient"]
+    dept = preflight["dept"]
     if not dept or dept.get("status") != "ACTIVE":
         raise NotFoundException("Active department not found.")
 
-    doctor = _doctor_repo.find_by_id_or_slug(data["doctor_id"])
+    doctor = preflight["doctor"]
     if not doctor or doctor.get("status") != "ACTIVE":
         raise NotFoundException("Active doctor not found.")
 
@@ -138,7 +202,8 @@ def book_appointment(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
             errors={"doctor_id": ["Selected doctor does not belong to the chosen department."]},
         )
 
-    slot = _validate_slot_against_schedule(doctor["id"], data["date"], data["start_time"])
+    schedule = preflight.get("schedule") if ObjectId.is_valid(doctor_param) else None
+    slot = _validate_slot_against_schedule(doctor["id"], data["date"], data["start_time"], schedule=schedule)
     temp_appt_ref = _generate_reference(data["date"])
 
     # Step 1: Atomically acquire slot lock via unique index on slot_key
@@ -151,6 +216,11 @@ def book_appointment(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
             appointment_id=f"pending:{temp_appt_ref}",
         )
     except DuplicateKeyError as exc:
+        if scoped_key:
+            replay = _appt_repo.find_one({"idempotency_key": scoped_key})
+            if replay:
+                assert_can_view_appointment(actor, replay)
+                return (replay, True) if return_replay_flag else replay
         raise ConflictException(
             message="This time slot has already been reserved. Please choose another available slot.",
             code="SLOT_ALREADY_RESERVED",
@@ -158,38 +228,48 @@ def book_appointment(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
 
     # Step 2: Create appointment record; release slot lock if persistence fails
     now_iso = utc_now().isoformat()
-    try:
-        appointment = _appt_repo.insert_one(
+    doc_payload: dict[str, Any] = {
+        "appointment_reference": temp_appt_ref,
+        "patient_id": patient["id"],
+        "patient_user_id": patient.get("user_id", ""),
+        "patient_name": patient.get("name", ""),
+        "doctor_id": doctor["id"],
+        "doctor_user_id": doctor.get("user_id", ""),
+        "doctor_name": doctor.get("name", ""),
+        "department_id": dept["id"],
+        "department_name": dept.get("name", ""),
+        "date": data["date"],
+        "start_time": slot["start_time"],
+        "end_time": slot["end_time"],
+        "reason": data["reason"],
+        "notes": data.get("notes", ""),
+        "package_name": data.get("package_name", ""),
+        "consultation_notes": "",
+        "status": STATUS_PENDING,
+        "history": [
             {
-                "appointment_reference": temp_appt_ref,
-                "patient_id": patient["id"],
-                "patient_user_id": patient.get("user_id", ""),
-                "patient_name": patient.get("name", ""),
-                "doctor_id": doctor["id"],
-                "doctor_user_id": doctor.get("user_id", ""),
-                "doctor_name": doctor.get("name", ""),
-                "department_id": dept["id"],
-                "department_name": dept.get("name", ""),
-                "date": data["date"],
-                "start_time": slot["start_time"],
-                "end_time": slot["end_time"],
-                "reason": data["reason"],
-                "notes": data.get("notes", ""),
-                "package_name": data.get("package_name", ""),
-                "consultation_notes": "",
                 "status": STATUS_PENDING,
-                "history": [
-                    {
-                        "status": STATUS_PENDING,
-                        "changed_by": actor.id,
-                        "changed_by_role": actor.role,
-                        "reason": "Appointment booking submitted",
-                        "timestamp": now_iso,
-                    }
-                ],
+                "changed_by": actor.id,
+                "changed_by_role": actor.role,
+                "reason": "Appointment booking submitted",
+                "timestamp": now_iso,
             }
-        )
+        ],
+    }
+    if scoped_key:
+        doc_payload["idempotency_key"] = scoped_key
+
+    try:
+        appointment = _appt_repo.insert_one(doc_payload)
         _slot_repo.attach_appointment_id(reservation_id, appointment["id"])
+    except DuplicateKeyError:
+        _slot_repo.release_by_id(reservation_id)
+        if scoped_key:
+            replay = _appt_repo.find_one({"idempotency_key": scoped_key})
+            if replay:
+                assert_can_view_appointment(actor, replay)
+                return (replay, True) if return_replay_flag else replay
+        raise
     except Exception:
         _slot_repo.release_by_id(reservation_id)
         raise
@@ -227,26 +307,41 @@ def book_appointment(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
             f"{doctor['name']} on {data['date']} at {slot['start_time']}."
         ),
     )
-    return appointment
+    return (appointment, False) if return_replay_flag else appointment
+
+
+def _assert_can_decide_appointment(actor: ClerkUser, appt: dict[str, Any], action: str) -> None:
+    if actor.role in (ROLE_ADMIN, ROLE_SUPER_ADMIN):
+        return
+    if actor.role == ROLE_DOCTOR:
+        if not actor.doctor_id or appt.get("doctor_id") != actor.doctor_id:
+            raise ForbiddenException(
+                f"Doctors may only {action} appointments assigned to their own profile."
+            )
+        return
+    raise ForbiddenException(f"Only the assigned doctor or administrative staff may {action} appointments.")
 
 
 def approve_appointment(actor: ClerkUser, appt_id: str, reason: str = "") -> dict[str, Any]:
-    if actor.role not in (ROLE_ADMIN, ROLE_SUPER_ADMIN):
-        raise ForbiddenException("Only Admin or Super Admin may approve appointments.")
-
     appt = _appt_repo.find_by_id_or_reference(appt_id)
     if not appt:
         raise NotFoundException("Appointment not found.")
+    _assert_can_decide_appointment(actor, appt, "confirm")
     if appt["status"] not in (STATUS_PENDING, STATUS_RESCHEDULE_REQUESTED):
-        raise ConflictException(f"Cannot approve appointment in status {appt['status']}.")
+        raise ConflictException(f"Cannot confirm appointment in status {appt['status']}.")
 
+    default_reason = (
+        "Confirmed by assigned doctor"
+        if actor.role == ROLE_DOCTOR
+        else "Approved by administrative desk"
+    )
     history = list(appt.get("history") or [])
     history.append(
         {
             "status": STATUS_APPROVED,
             "changed_by": actor.id,
             "changed_by_role": actor.role,
-            "reason": reason or "Approved by administrative desk",
+            "reason": reason or default_reason,
             "timestamp": utc_now().isoformat(),
         }
     )
@@ -257,16 +352,17 @@ def approve_appointment(actor: ClerkUser, appt_id: str, reason: str = "") -> dic
         action="APPOINTMENT_APPROVED",
         resource_type="appointments",
         resource_id=appt["id"],
+        metadata={"confirmed_by_role": actor.role},
     )
     notify_appointment_event(
         event_key="approved",
         appointment=updated,
         patient_user_id=appt.get("patient_user_id"),
-        doctor_user_id=appt.get("doctor_user_id"),
+        doctor_user_id=appt.get("doctor_user_id") if actor.role != ROLE_DOCTOR else None,
         title="Appointment Confirmed",
         patient_message=(
             f"Your appointment {appt['appointment_reference']} with {appt['doctor_name']} "
-            f"on {appt['date']} at {appt['start_time']} has been approved."
+            f"on {appt['date']} at {appt['start_time']} has been confirmed."
         ),
         doctor_message=(
             f"Confirmed appointment {appt['appointment_reference']} scheduled on "
@@ -277,12 +373,10 @@ def approve_appointment(actor: ClerkUser, appt_id: str, reason: str = "") -> dic
 
 
 def reject_appointment(actor: ClerkUser, appt_id: str, reason: str) -> dict[str, Any]:
-    if actor.role not in (ROLE_ADMIN, ROLE_SUPER_ADMIN):
-        raise ForbiddenException("Only Admin or Super Admin may reject appointments.")
-
     appt = _appt_repo.find_by_id_or_reference(appt_id)
     if not appt:
         raise NotFoundException("Appointment not found.")
+    _assert_can_decide_appointment(actor, appt, "reject")
     if appt["status"] not in (STATUS_PENDING, STATUS_RESCHEDULE_REQUESTED):
         raise ConflictException(f"Cannot reject appointment in status {appt['status']}.")
 
@@ -308,7 +402,7 @@ def reject_appointment(actor: ClerkUser, appt_id: str, reason: str) -> dict[str,
         action="APPOINTMENT_REJECTED",
         resource_type="appointments",
         resource_id=appt["id"],
-        metadata={"reason": reason},
+        metadata={"reason": reason, "rejected_by_role": actor.role},
     )
     notify_appointment_event(
         event_key="rejected",

@@ -32,6 +32,7 @@ from apps.appointments.services import (
     book_appointment,
     cancel_appointment,
     complete_appointment,
+    find_booking_by_idempotency_key,
     reject_appointment,
     reschedule_appointment,
 )
@@ -75,11 +76,29 @@ class AppointmentListCreateView(APIView):
     def post(self, request):
         serializer = AppointmentCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        created = book_appointment(request.user, serializer.validated_data)
+        idempotency_key = request.headers.get("X-Idempotency-Key") or ""
+        created, is_replay = book_appointment(
+            request.user,
+            serializer.validated_data,
+            idempotency_key=idempotency_key,
+            return_replay_flag=True,
+        )
         return success_response(
             data=created,
-            message="Appointment booked successfully",
-            status_code=status.HTTP_201_CREATED,
+            message="Appointment already booked" if is_replay else "Appointment booked successfully",
+            status_code=status.HTTP_200_OK if is_replay else status.HTTP_201_CREATED,
+        )
+
+
+class AppointmentIdempotencyLookupView(APIView):
+    permission_classes = [IsPatientOrAdmin]
+
+    def get(self, request):
+        key = (request.query_params.get("idempotency_key") or "").strip()
+        appt = find_booking_by_idempotency_key(request.user, key)
+        return success_response(
+            data={"found": bool(appt), "appointment": appt},
+            message="Appointment booking status verified",
         )
 
 
@@ -167,17 +186,17 @@ class AppointmentDetailView(APIView):
 
 
 class AppointmentApproveView(APIView):
-    permission_classes = [IsAdminOrSuperAdmin]
+    permission_classes = [IsDoctorOrAdmin]
 
     def post(self, request, appt_id: str):
         serializer = AppointmentActionReasonSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         updated = approve_appointment(request.user, appt_id, serializer.validated_data.get("reason", ""))
-        return success_response(data=updated, message="Appointment approved successfully")
+        return success_response(data=updated, message="Appointment confirmed successfully")
 
 
 class AppointmentRejectView(APIView):
-    permission_classes = [IsAdminOrSuperAdmin]
+    permission_classes = [IsDoctorOrAdmin]
 
     def post(self, request, appt_id: str):
         serializer = AppointmentRejectSerializer(data=request.data)

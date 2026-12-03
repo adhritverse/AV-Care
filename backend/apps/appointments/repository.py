@@ -2,10 +2,9 @@
 import re
 from datetime import datetime, timezone
 from typing import Any, Optional
-from pymongo import ASCENDING, DESCENDING
-from pymongo.errors import DuplicateKeyError
+from pymongo import DESCENDING
 
-from core.validators import serialize_doc, to_object_id, utc_now
+from core.validators import to_object_id, utc_now
 from database.base_repository import BaseRepository
 from database.connection import get_collection
 

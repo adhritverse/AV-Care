@@ -20,6 +20,8 @@ def send_transactional_email(
 
     from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@avcare.health")
     resend_key = getattr(settings, "RESEND_API_KEY", "")
+    email_backend = getattr(settings, "EMAIL_BACKEND", "")
+    email_host = getattr(settings, "EMAIL_HOST", "")
 
     if resend_key:
         try:
@@ -45,6 +47,10 @@ def send_transactional_email(
         except requests.RequestException as exc:
             logger.warning("Resend request error: %s", type(exc).__name__)
             return {"status": "failed", "provider": "resend"}
+
+    # Skip dead localhost SMTP connects when SMTP backend is selected without an EMAIL_HOST
+    if email_backend == "django.core.mail.backends.smtp.EmailBackend" and not email_host:
+        return {"status": "skipped", "provider": "smtp_not_configured"}
 
     try:
         send_mail(

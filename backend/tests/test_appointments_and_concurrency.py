@@ -536,3 +536,263 @@ def test_end_to_end_doctor_onboarding_booking_assignment_and_isolation(
     assert existing_doc_resp.json()["data"]["account_status"] == "ACTIVE"
     assert len(invite_calls) == inv_before
 
+
+def test_assigned_doctor_can_confirm_and_reject_with_ownership_enforcement(
+    api_client, auth_factory, next_monday_str
+):
+    dept, doctor1 = _get_seeded_dept_and_doctor(api_client)
+    doc1_auth = auth_factory(
+        "clerk_doc_decide_1",
+        "DOCTOR",
+        doctor1["name"],
+        "doc.decide1@avcare.test",
+        link_doctor_slug=doctor1["slug"],
+    )
+    doc2_auth = auth_factory(
+        "clerk_doc_decide_2",
+        "DOCTOR",
+        "Dr. Arjun Mehta",
+        "doc.decide2@avcare.test",
+        link_doctor_slug="dr-arjun-mehta",
+    )
+    patient = auth_factory("clerk_pat_decide", "PATIENT", "Patient Decide", "pat.decide@avcare.test")
+    admin = auth_factory("clerk_adm_decide", "ADMIN", "Admin Decide", "adm.decide@avcare.test")
+
+    # 1. Patient books slot 10:00 with Doctor 1 -> starts PENDING
+    book_a = api_client.post(
+        "/api/v1/appointments",
+        data={
+            "department_id": dept["id"],
+            "doctor_id": doctor1["id"],
+            "date": next_monday_str,
+            "start_time": "10:00",
+            "reason": "Chest evaluation",
+        },
+        format="json",
+        **patient["headers"],
+    )
+    assert book_a.status_code == 201
+    appt_a_id = book_a.json()["data"]["id"]
+    assert book_a.json()["data"]["status"] == "PENDING"
+
+    # 2. Unassigned doctor cannot confirm or reject (even passing spoofed doctor_id)
+    assert (
+        api_client.post(
+            f"/api/v1/appointments/{appt_a_id}/approve",
+            data={"doctor_id": doctor1["id"], "reason": "Spoof attempt"},
+            format="json",
+            **doc2_auth["headers"],
+        ).status_code
+        == 403
+    )
+    assert (
+        api_client.post(
+            f"/api/v1/appointments/{appt_a_id}/reject",
+            data={"doctor_id": doctor1["id"], "reason": "Unauthorized reject"},
+            format="json",
+            **doc2_auth["headers"],
+        ).status_code
+        == 403
+    )
+    # Patient cannot confirm/reject own appointment
+    assert (
+        api_client.post(
+            f"/api/v1/appointments/{appt_a_id}/approve",
+            data={},
+            format="json",
+            **patient["headers"],
+        ).status_code
+        == 403
+    )
+
+    # 3. Assigned Doctor 1 confirms Appointment A -> status APPROVED + Patient notified
+    confirm_resp = api_client.post(
+        f"/api/v1/appointments/{appt_a_id}/approve",
+        data={"reason": "Confirmed by assigned cardiologist"},
+        format="json",
+        **doc1_auth["headers"],
+    )
+    assert confirm_resp.status_code == 200
+    assert confirm_resp.json()["data"]["status"] == "APPROVED"
+    assert confirm_resp.json()["data"]["history"][-1]["changed_by_role"] == "DOCTOR"
+
+    pat_appts = api_client.get("/api/v1/appointments/me", **patient["headers"]).json()["data"]
+    assert any(a["id"] == appt_a_id and a["status"] == "APPROVED" for a in pat_appts)
+
+    pat_notifs = api_client.get("/api/v1/notifications", **patient["headers"]).json()["data"]
+    assert any(
+        n["related_resource_id"] == appt_a_id and "Appointment Confirmed" in n["title"]
+        for n in pat_notifs
+    )
+
+    # Assigned Doctor can still complete confirmed appointment cleanly
+    assert (
+        api_client.post(
+            f"/api/v1/appointments/{appt_a_id}/complete",
+            data={"status": "COMPLETED"},
+            format="json",
+            **doc1_auth["headers"],
+        ).status_code
+        == 200
+    )
+
+    # 4. Patient books slot 10:30 -> Assigned Doctor rejects with reason -> slot freed + Patient sees explanation
+    book_b = api_client.post(
+        "/api/v1/appointments",
+        data={
+            "department_id": dept["id"],
+            "doctor_id": doctor1["id"],
+            "date": next_monday_str,
+            "start_time": "10:30",
+            "reason": "Follow-up visit",
+        },
+        format="json",
+        **patient["headers"],
+    )
+    assert book_b.status_code == 201
+    appt_b_id = book_b.json()["data"]["id"]
+
+    reject_resp = api_client.post(
+        f"/api/v1/appointments/{appt_b_id}/reject",
+        data={"reason": "Emergency surgical duty during this slot"},
+        format="json",
+        **doc1_auth["headers"],
+    )
+    assert reject_resp.status_code == 200
+    assert reject_resp.json()["data"]["status"] == "REJECTED"
+    assert reject_resp.json()["data"]["rejection_reason"] == "Emergency surgical duty during this slot"
+
+    pat_detail_b = api_client.get(f"/api/v1/appointments/{appt_b_id}", **patient["headers"]).json()["data"]
+    assert pat_detail_b["status"] == "REJECTED"
+    assert "Emergency surgical duty" in pat_detail_b["rejection_reason"]
+
+    pat_notifs_after = api_client.get("/api/v1/notifications", **patient["headers"]).json()["data"]
+    assert any(
+        n["related_resource_id"] == appt_b_id and "Emergency surgical duty" in n["message"]
+        for n in pat_notifs_after
+    )
+
+    # Released slot 10:30 is available for booking again & Admin override still works
+    book_c = api_client.post(
+        "/api/v1/appointments",
+        data={
+            "department_id": dept["id"],
+            "doctor_id": doctor1["id"],
+            "date": next_monday_str,
+            "start_time": "10:30",
+            "reason": "Rebooked slot",
+        },
+        format="json",
+        **patient["headers"],
+    )
+    assert book_c.status_code == 201
+    assert (
+        api_client.post(
+            f"/api/v1/appointments/{book_c.json()['data']['id']}/approve",
+            data={"reason": "Admin override"},
+            format="json",
+            **admin["headers"],
+        ).status_code
+        == 200
+    )
+
+
+def test_booking_idempotency_key_deduplicates_and_supports_lookup(
+    api_client, auth_factory, next_monday_str
+):
+    from rest_framework.test import APIClient
+
+    dept, doctor1 = _get_seeded_dept_and_doctor(api_client)
+    pat1 = auth_factory("clerk_idem_1", "PATIENT", "Idem Patient 1", "idem1@avcare.test")
+    pat2 = auth_factory("clerk_idem_2", "PATIENT", "Idem Patient 2", "idem2@avcare.test")
+
+    key = "req-idem-patient1-1100"
+    payload = {
+        "department_id": dept["id"],
+        "doctor_id": doctor1["id"],
+        "date": next_monday_str,
+        "start_time": "11:00",
+        "reason": "Idempotent checkup",
+    }
+
+    # Unpersisted lookup returns found=False cleanly
+    pre_lookup = api_client.get(
+        f"/api/v1/appointments/lookup?idempotency_key={key}",
+        **pat1["headers"],
+    )
+    assert pre_lookup.status_code == 200
+    assert pre_lookup.json()["data"]["found"] is False
+
+    # First booking creates record cleanly
+    first = api_client.post(
+        "/api/v1/appointments",
+        data=payload,
+        format="json",
+        HTTP_X_IDEMPOTENCY_KEY=key,
+        **pat1["headers"],
+    )
+    assert first.status_code == 201
+    created = first.json()["data"]
+
+    # Lookup as owner recovers persisted booking; another patient cannot see it
+    post_lookup = api_client.get(
+        f"/api/v1/appointments/lookup?idempotency_key={key}",
+        **pat1["headers"],
+    )
+    assert post_lookup.status_code == 200
+    assert post_lookup.json()["data"]["found"] is True
+    assert post_lookup.json()["data"]["appointment"]["id"] == created["id"]
+
+    other_lookup = api_client.get(
+        f"/api/v1/appointments/lookup?idempotency_key={key}",
+        **pat2["headers"],
+    )
+    assert other_lookup.status_code == 200
+    assert other_lookup.json()["data"]["found"] is False
+
+    # Retrying identical request returns existing appointment without creating duplicates
+    retry = api_client.post(
+        "/api/v1/appointments",
+        data=payload,
+        format="json",
+        HTTP_X_IDEMPOTENCY_KEY=key,
+        **pat1["headers"],
+    )
+    assert retry.status_code == 200
+    assert retry.json()["data"]["id"] == created["id"]
+    assert retry.json()["data"]["appointment_reference"] == created["appointment_reference"]
+    assert (
+        get_collection("appointments").count_documents(
+            {"doctor_id": doctor1["id"], "date": next_monday_str, "start_time": "11:00"}
+        )
+        == 1
+    )
+
+    # Concurrent race with identical idempotency key returns same appointment cleanly
+    race_key = "req-idem-race-1130"
+    race_payload = {**payload, "start_time": "11:30"}
+
+    def _submit_same(_i):
+        c = APIClient()
+        return c.post(
+            "/api/v1/appointments",
+            data=race_payload,
+            format="json",
+            HTTP_X_IDEMPOTENCY_KEY=race_key,
+            **pat1["headers"],
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        race_resps = list(pool.map(_submit_same, [1, 2]))
+
+    assert all(r.status_code in (200, 201) for r in race_resps)
+    ids = {r.json()["data"]["id"] for r in race_resps}
+    assert len(ids) == 1
+    assert (
+        get_collection("appointments").count_documents(
+            {"doctor_id": doctor1["id"], "date": next_monday_str, "start_time": "11:30"}
+        )
+        == 1
+    )
+
+
