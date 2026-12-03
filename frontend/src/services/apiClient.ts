@@ -1,8 +1,15 @@
 import type { ApiErrorEnvelope, ApiSuccessEnvelope, PaginationMeta } from "@/types/api";
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1"
+const RAW_API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api/v1"
 ).replace(/\/+$/, "");
+
+// Django's runserver binds IPv4 127.0.0.1 by default; connecting to `localhost` on Windows
+// triggers a ~2s IPv6 (::1) SYN timeout on every non-pooled connection before falling back.
+const API_BASE_URL = RAW_API_BASE_URL.replace(
+  /^http:\/\/localhost(?=(?::\d+)?(?:\/|$))/i,
+  "http://127.0.0.1"
+);
 
 export class ApiClientError extends Error {
   status: number;

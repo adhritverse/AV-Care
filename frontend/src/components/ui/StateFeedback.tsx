@@ -63,8 +63,13 @@ export function ErrorState({
           {isForbidden ? <Lock className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-[#0A192F]">
-            {isForbidden ? "Access restricted" : title}
+          <h3 className="text-sm font-semibold text-[#0A192F] flex items-center gap-2">
+            <span>{isForbidden ? "Access restricted" : title}</span>
+            {statusCode && statusCode >= 500 && (
+              <span className="px-1.5 py-0.5 rounded bg-red-100 text-[#B91C1C] font-mono text-[10px]">
+                HTTP {statusCode}
+              </span>
+            )}
           </h3>
           <p className="text-sm text-[#64748B] mt-0.5">{message}</p>
         </div>

@@ -17,21 +17,49 @@ export default function RoleGuard({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { isAuthLoaded, isSignedIn, isSyncing, profile, syncError, refreshProfile, logout } =
-    useAuthSession();
+  const {
+    isAuthLoaded,
+    isSignedIn,
+    isSyncing,
+    isLoggingOut,
+    profile,
+    syncError,
+    refreshProfile,
+    logout,
+  } = useAuthSession();
 
+  const allowedKey = allowedRoles.join(",");
   useEffect(() => {
-    if (!isAuthLoaded) return;
+    if (!isAuthLoaded || isLoggingOut) return;
     if (!isSignedIn) {
       router.replace("/sign-in");
       return;
     }
-    if (profile && !allowedRoles.includes(profile.role)) {
+    if (profile && !allowedKey.split(",").includes(profile.role)) {
       router.replace(getDashboardPathForRole(profile.role));
     }
-  }, [isAuthLoaded, isSignedIn, profile, allowedRoles, router]);
+  }, [isAuthLoaded, isSignedIn, isLoggingOut, profile, allowedKey, router]);
 
-  if (!isAuthLoaded || isSyncing) {
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        router.refresh();
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [router]);
+
+  if (isLoggingOut) {
+    return (
+      <div className="min-h-screen bg-[#F7F9FB] flex flex-col items-center justify-center p-6 gap-3">
+        <div className="w-7 h-7 rounded-full border-2 border-[#1B56DB] border-t-transparent animate-spin" />
+        <p className="text-sm font-medium text-[#64748B]">Signing out securely...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthLoaded || isSyncing || (isSignedIn && !profile && !syncError)) {
     return (
       <div className="min-h-screen bg-[#F7F9FB]">
         <div className="px-6 pt-5 flex items-center gap-2 text-xs font-medium text-[#64748B]">
@@ -66,7 +94,13 @@ export default function RoleGuard({
   }
 
   if (syncError || !profile) {
-    const isSuspended = syncError?.status === 401 || syncError?.status === 403;
+    const isRestricted =
+      syncError?.status === 403 ||
+      syncError?.code === "ACCOUNT_INACTIVE" ||
+      syncError?.code === "INVITATION_EXPIRED" ||
+      syncError?.code === "INVITATION_REVOKED" ||
+      syncError?.code === "EMAIL_VERIFICATION_REQUIRED" ||
+      syncError?.code === "EMAIL_ACCOUNT_CONFLICT";
     return (
       <div className="min-h-screen bg-[#F7F9FB] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white border border-red-200 rounded-2xl p-6 space-y-4">
@@ -75,7 +109,7 @@ export default function RoleGuard({
           </div>
           <div className="space-y-1">
             <h1 className="text-lg font-bold text-[#0F1F2E]">
-              {isSuspended ? "Account Access Restricted" : "Unable to Load User Profile"}
+              {isRestricted ? "Account Access Restricted" : "Unable to Load User Profile"}
             </h1>
             <p className="text-sm text-[#64748B]">
               {syncError?.message ||
@@ -83,7 +117,7 @@ export default function RoleGuard({
             </p>
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
-            {!isSuspended && (
+            {!isRestricted && (
               <button
                 type="button"
                 onClick={() => void refreshProfile()}
@@ -156,5 +190,5 @@ export default function RoleGuard({
     );
   }
 
-  return <>{children}</>;
+  return <React.Fragment key={profile.clerk_user_id}>{children}</React.Fragment>;
 }

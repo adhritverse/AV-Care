@@ -20,7 +20,7 @@ const PUBLIC_NAV = [
 export default function PublicNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { isSignedIn, profile, logout } = useAuthSession();
+  const { isSignedIn, isLoggingOut, profile, logout } = useAuthSession();
   const roleDashboardHref = profile ? getDashboardPathForRole(profile.role) : "/dashboard";
 
   return (
@@ -78,11 +78,12 @@ export default function PublicNavbar() {
               </Link>
               <button
                 type="button"
+                disabled={isLoggingOut}
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-slate-body hover:text-danger hover:bg-danger-tint active:bg-red-100/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-slate-body hover:text-danger hover:bg-danger-tint active:bg-red-100/70 disabled:opacity-60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>Sign Out</span>
+                <span>{isLoggingOut ? "Signing Out..." : "Sign Out"}</span>
               </button>
             </>
           ) : (
@@ -163,13 +164,14 @@ export default function PublicNavbar() {
                 </Link>
                 <button
                   type="button"
+                  disabled={isLoggingOut}
                   onClick={() => {
                     setMobileOpen(false);
                     void logout();
                   }}
-                  className="w-full min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-slate-body hover:text-danger hover:bg-danger-tint cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                  className="w-full min-h-[44px] py-2.5 rounded-lg border border-hairline text-sm font-semibold text-slate-body hover:text-danger hover:bg-danger-tint disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                 >
-                  Sign Out
+                  {isLoggingOut ? "Signing Out..." : "Sign Out"}
                 </button>
               </>
             ) : (

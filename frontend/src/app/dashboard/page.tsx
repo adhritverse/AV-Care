@@ -9,11 +9,19 @@ import { getDashboardPathForRole } from "@/lib/roles";
 
 export default function DashboardRedirectPage() {
   const router = useRouter();
-  const { isAuthLoaded, isSignedIn, isSyncing, profile, syncError, refreshProfile, logout } =
-    useAuthSession();
+  const {
+    isAuthLoaded,
+    isSignedIn,
+    isSyncing,
+    isLoggingOut,
+    profile,
+    syncError,
+    refreshProfile,
+    logout,
+  } = useAuthSession();
 
   useEffect(() => {
-    if (!isAuthLoaded) return;
+    if (!isAuthLoaded || isLoggingOut) return;
     if (!isSignedIn) {
       router.replace("/sign-in");
       return;
@@ -21,7 +29,16 @@ export default function DashboardRedirectPage() {
     if (profile) {
       router.replace(getDashboardPathForRole(profile.role));
     }
-  }, [isAuthLoaded, isSignedIn, profile, router]);
+  }, [isAuthLoaded, isSignedIn, isLoggingOut, profile, router]);
+
+  if (isLoggingOut) {
+    return (
+      <div className="min-h-screen bg-[#F7F9FB] flex flex-col items-center justify-center p-6 gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1B56DB] border-t-transparent animate-spin" />
+        <p className="text-sm text-[#64748B]">Signing out securely...</p>
+      </div>
+    );
+  }
 
   if (syncError) {
     return (

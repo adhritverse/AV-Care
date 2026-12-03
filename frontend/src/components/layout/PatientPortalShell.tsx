@@ -25,7 +25,7 @@ export default function PatientPortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { profile, logout } = useAuthSession();
+  const { profile, isLoggingOut, logout } = useAuthSession();
 
   return (
     <RoleGuard allowedRoles={["PATIENT"]}>
@@ -55,11 +55,12 @@ export default function PatientPortalShell({
               </span>
               <button
                 type="button"
+                disabled={isLoggingOut}
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-medium text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-medium text-[#64748B] hover:text-[#B91C1C] disabled:opacity-60 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Sign out</span>
+                <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
               </button>
             </div>
           </div>

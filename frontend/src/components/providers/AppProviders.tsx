@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
+import { ApiClientError } from "@/services/apiClient";
 import { getAuthConfigStatus } from "@/lib/authConfig";
 import { AuthSessionProvider } from "@/components/providers/AuthSessionProvider";
 
@@ -45,11 +46,24 @@ export default function AppProviders({ children }: { children: React.ReactNode }
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 20 * 1000,
-            gcTime: 10 * 60 * 1000,
+            staleTime: 60 * 1000,
+            gcTime: 15 * 60 * 1000,
             refetchOnWindowFocus: false,
             refetchOnReconnect: false,
-            retry: 1,
+            retry: (failureCount, err) => {
+              if (err instanceof ApiClientError) {
+                // Never retry client errors (4xx except 408/429) or application-level 500 errors.
+                const isRetryableStatus =
+                  err.status === 408 ||
+                  err.status === 429 ||
+                  err.status === 502 ||
+                  err.status === 503 ||
+                  err.status === 504;
+                if (!isRetryableStatus) return false;
+              }
+              return failureCount < 1;
+            },
+            retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 4000),
           },
         },
       })

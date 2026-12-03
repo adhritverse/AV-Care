@@ -75,8 +75,23 @@ export const healthcareApi = {
       reason: string;
       notes?: string;
       package_name?: string;
-    }
-  ) => apiRequest<Appointment>("/appointments", { method: "POST", token, body }),
+    },
+    options?: { idempotencyKey?: string }
+  ) =>
+    apiRequest<Appointment>("/appointments", {
+      method: "POST",
+      token,
+      body,
+      ...(options?.idempotencyKey
+        ? { headers: { "X-Idempotency-Key": options.idempotencyKey } }
+        : {}),
+    }),
+
+  lookupAppointmentByIdempotencyKey: (token: string, idempotencyKey: string) =>
+    apiRequest<{ found: boolean; appointment: Appointment | null }>("/appointments/lookup", {
+      token,
+      params: { idempotency_key: idempotencyKey },
+    }),
 
   listAllAppointments: (
     token: string,
@@ -317,6 +332,16 @@ export const healthcareApi = {
     apiRequest<{ rows: Record<string, unknown>[] }>("/reports/doctors", { token }),
   getDepartmentsReport: (token: string) =>
     apiRequest<{ rows: Record<string, unknown>[] }>("/reports/departments", { token }),
+  getReportsOverview: (token: string, params?: { start_date?: string; end_date?: string; status?: string }) =>
+    apiRequest<{
+      summary: Record<string, unknown>;
+      rows: Appointment[];
+      doctors: Record<string, unknown>[];
+      departments: Record<string, unknown>[];
+    }>("/reports/overview", {
+      token,
+      params,
+    }),
 
   // Users, Audit Logs, Settings (Super Admin)
   listUsers: (
