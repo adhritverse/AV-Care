@@ -9,6 +9,7 @@ from apps.dashboard.views import (
     DoctorDashboardView,
     DoctorsReportView,
     PatientDashboardView,
+    ReportsOverviewView,
     SuperAdminDashboardView,
 )
 
@@ -19,6 +20,7 @@ urlpatterns = [
     path("dashboard/patient", PatientDashboardView.as_view(), name="dashboard-patient"),
     path("dashboard/appointments-summary", AppointmentsSummaryView.as_view(), name="dashboard-appointments-summary"),
     path("dashboard/analytics", DashboardAnalyticsView.as_view(), name="dashboard-analytics"),
+    path("reports/overview", ReportsOverviewView.as_view(), name="report-overview"),
     path("reports/appointments", AppointmentsReportView.as_view(), name="report-appointments"),
     path("reports/doctors", DoctorsReportView.as_view(), name="report-doctors"),
     path("reports/departments", DepartmentsReportView.as_view(), name="report-departments"),

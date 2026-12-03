@@ -19,6 +19,7 @@ from apps.dashboard.services import (
     get_appointments_summary,
     get_doctor_dashboard,
     get_patient_dashboard,
+    get_reports_overview,
     get_super_admin_dashboard,
 )
 
@@ -110,4 +111,20 @@ class DepartmentsReportView(APIView):
         return success_response(
             data={"rows": _department_performance()},
             message="Departments report generated",
+        )
+
+
+class ReportsOverviewView(APIView):
+    permission_classes = [IsAdminOrSuperAdmin]
+
+    def get(self, request):
+        overview = get_reports_overview(
+            request.user,
+            start_date=(request.query_params.get("start_date") or "").strip(),
+            end_date=(request.query_params.get("end_date") or "").strip(),
+            status_filter=(request.query_params.get("status") or "").strip(),
+        )
+        return success_response(
+            data=overview,
+            message="Reports overview generated",
         )

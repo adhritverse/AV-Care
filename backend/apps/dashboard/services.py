@@ -5,10 +5,8 @@ from typing import Any
 
 from core.authentication import (
     ClerkUser,
-    ROLE_ADMIN,
     ROLE_DOCTOR,
     ROLE_PATIENT,
-    ROLE_SUPER_ADMIN,
 )
 from core.validators import serialize_doc
 from database.base_repository import run_parallel_reads
@@ -68,9 +66,10 @@ def _fold_dashboard_aggregates(
     )
 
     for a in appts:
-        st = a.get("status", "")
+        st = str(a.get("status") or "")
         status_counts[st] += 1
-        d = a.get("date", "")
+        raw_date = a.get("date")
+        d = raw_date if isinstance(raw_date, str) else ""
         if d >= start_date and d in trend_buckets:
             trend_buckets[d]["total"] += 1
             if st == "COMPLETED":
@@ -78,14 +77,14 @@ def _fold_dashboard_aggregates(
             elif st in ("CANCELLED", "REJECTED"):
                 trend_buckets[d]["cancelled"] += 1
 
-        dept_id = a.get("department_id", "")
+        dept_id = str(a.get("department_id") or "")
         dept_appt_counts[dept_id]["total"] += 1
         if st == "COMPLETED":
             dept_appt_counts[dept_id]["completed"] += 1
         elif st in ("PENDING", "RESCHEDULE_REQUESTED"):
             dept_appt_counts[dept_id]["pending"] += 1
 
-        doc_id = a.get("doctor_id", "")
+        doc_id = str(a.get("doctor_id") or "")
         doc_appt_counts[doc_id]["total"] += 1
         if st == "COMPLETED":
             doc_appt_counts[doc_id]["completed"] += 1
@@ -94,7 +93,7 @@ def _fold_dashboard_aggregates(
 
     dept_doc_counts: dict[str, int] = defaultdict(int)
     for doc in doctors:
-        dept_doc_counts[doc.get("department_id", "")] += 1
+        dept_doc_counts[str(doc.get("department_id") or "")] += 1
 
     trends = [{"date": d, **counts} for d, counts in trend_buckets.items()]
     dept_perf = [
@@ -493,3 +492,86 @@ def get_appointments_summary(actor: ClerkUser) -> dict[str, Any]:
         if st in breakdown:
             breakdown[st] = int(row.get("count", 0))
     return {"total": sum(breakdown.values()), "by_status": breakdown}
+
+
+def get_reports_overview(
+    actor: ClerkUser,
+    start_date: str = "",
+    end_date: str = "",
+    status_filter: str = "",
+) -> dict[str, Any]:
+    """
+    Consolidated analytics & reports payload computed from a single parallel Atlas batch
+    to avoid 3 separate redundant collection scans on Reports & Analytics page load.
+    """
+    appt_query: dict[str, Any] = {}
+    if start_date:
+        appt_query.setdefault("date", {})["$gte"] = start_date
+    if end_date:
+        appt_query.setdefault("date", {})["$lte"] = end_date
+    if status_filter:
+        appt_query["status"] = status_filter.upper()
+
+    depts_col = get_collection("departments")
+    doctors_col = get_collection("doctors")
+    appts_col = get_collection("appointments")
+
+    tasks: dict[str, Any] = {
+        "depts": lambda: list(depts_col.find({"status": "ACTIVE"}, {"name": 1, "slug": 1})),
+        "doctors": lambda: list(
+            doctors_col.find(
+                {"status": "ACTIVE"},
+                {"name": 1, "specialization": 1, "department_id": 1, "department_name": 1},
+            ).limit(50)
+        ),
+        "all_appts": lambda: list(
+            appts_col.find(
+                {},
+                {
+                    "department_id": 1,
+                    "doctor_id": 1,
+                    "status": 1,
+                    "date": 1,
+                    "start_time": 1,
+                    "end_time": 1,
+                    "appointment_reference": 1,
+                    "patient_id": 1,
+                    "patient_name": 1,
+                    "doctor_name": 1,
+                    "department_name": 1,
+                },
+            )
+            .sort("date", -1)
+            .limit(500)
+        ),
+    }
+    if appt_query:
+        tasks["filtered_appts"] = lambda: list(
+            appts_col.find(appt_query).sort("date", -1).limit(500)
+        )
+
+    results = run_parallel_reads(tasks)
+    all_appts = results["all_appts"]
+    status_counts, _, dept_perf, doc_act = _fold_dashboard_aggregates(
+        results["depts"], results["doctors"], all_appts, days=14
+    )
+    filtered_raw = results.get("filtered_appts", all_appts)
+    rows = [doc for doc in (serialize_doc(d) for d in filtered_raw) if doc is not None]
+
+    statuses = [
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "RESCHEDULE_REQUESTED",
+        "RESCHEDULED",
+        "CANCELLED",
+        "COMPLETED",
+        "NO_SHOW",
+    ]
+    by_status = {s: int(status_counts.get(s, 0)) for s in statuses}
+    return {
+        "summary": {"total": sum(by_status.values()), "by_status": by_status},
+        "rows": rows,
+        "doctors": doc_act,
+        "departments": dept_perf,
+    }
