@@ -4,12 +4,27 @@ import { ArrowRight, Check, Clock, Phone, Users } from "lucide-react";
 import PublicPageLayout from "@/components/layout/PublicPageLayout";
 import { HEALTH_PACKAGES } from "@/constants/hospitalData";
 
-const CHECKUP_STRIP_STEPS = [
-  "Book",
-  "Arrive",
-  "Tests",
-  "Specialist review",
-  "Portal report",
+const CHECKUP_STEPS = [
+  {
+    title: "Book",
+    description: "Choose your package and pick a time slot online.",
+  },
+  {
+    title: "Arrive",
+    description: "Visit the AV Care campus at your booked slot.",
+  },
+  {
+    title: "Tests",
+    description: "Complete the checks listed in your package.",
+  },
+  {
+    title: "Review",
+    description: "A clinician goes over your results with you.",
+  },
+  {
+    title: "Report",
+    description: "Find your report in your Patient Portal.",
+  },
 ] as const;
 
 export default function PackagesPage() {
@@ -31,7 +46,7 @@ export default function PackagesPage() {
       </section>
 
       <section className="pt-6 pb-10 sm:pt-8 sm:pb-12 bg-daylight">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div>
             <p className="lg:hidden text-xs font-medium text-slate-muted mb-1">
               Swipe to compare
@@ -124,54 +139,58 @@ export default function PackagesPage() {
             </div>
           </div>
 
-          <div className="bg-surface border border-hairline rounded-2xl px-4 py-5 sm:px-8 sm:py-6 shadow-xs">
-            <ol
-              aria-label="Checkup day steps"
-              className="max-w-3xl mx-auto flex items-start overflow-x-auto overscroll-x-contain pb-1 sm:pb-0 sm:grid sm:grid-cols-5 sm:overflow-visible"
-            >
-              {CHECKUP_STRIP_STEPS.map((step, idx) => (
+          <div className="mt-16 lg:mt-20 border-t border-slate-200 pt-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-cobalt">
+                ON THE DAY
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink">
+                What a checkup visit looks like
+              </h2>
+            </div>
+
+            <ol className="mt-8 divide-y divide-slate-200 lg:divide-y-0 lg:grid lg:grid-cols-5 lg:gap-5">
+              {CHECKUP_STEPS.map((step, idx) => (
                 <li
-                  key={step}
-                  className="min-w-[92px] sm:min-w-0 flex-1 shrink-0 px-2 flex flex-col items-center text-center gap-2"
+                  key={step.title}
+                  className={`py-4 lg:py-0 flex items-start gap-3 lg:block min-w-0 ${
+                    idx > 0 ? "lg:border-l lg:border-slate-200 lg:pl-5" : ""
+                  }`}
                 >
-                  <div className="relative w-full flex items-center justify-center">
-                    {idx > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 right-1/2 top-1/2 -translate-y-1/2 h-px bg-hairline"
-                      />
-                    )}
-                    {idx < CHECKUP_STRIP_STEPS.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-1/2 right-0 top-1/2 -translate-y-1/2 h-px bg-hairline"
-                      />
-                    )}
-                    <span className="relative z-10 w-7 h-7 rounded-full bg-cobalt-tint border border-cobalt/25 text-cobalt font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
+                  <span className="w-8 shrink-0 font-mono text-xs font-semibold text-cobalt pt-1 lg:block lg:w-auto lg:pt-0">
+                    0{idx + 1}
+                  </span>
+                  <div className="min-w-0 lg:mt-2">
+                    <h3 className="text-base font-semibold text-ink">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-body">{step.description}</p>
                   </div>
-                  <span className="text-xs font-medium text-ink leading-snug">{step}</span>
                 </li>
               ))}
             </ol>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-center text-sm text-slate-body">
-            <span>Not sure which one? Call the care desk</span>
-            <a
-              href="tel:+919926961969"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-full bg-danger-tint border border-red-200 hover:bg-red-100/80 text-xs sm:text-sm font-semibold text-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
-            >
-              <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>+91 9926961969</span>
-            </a>
-            <Link
-              href="/contact"
-              className="inline-flex items-center min-h-[44px] px-1.5 font-semibold text-cobalt hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
-            >
-              or write to us
-            </Link>
+            <div className="mt-10 rounded-2xl bg-white border border-slate-200 px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-medium text-ink">Not sure which package suits you?</p>
+                <p className="text-sm text-slate-body mt-0.5">
+                  Our care desk can help you choose.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <a
+                  href="tel:+919926961969"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-danger-tint border border-red-200 hover:bg-red-100/80 text-sm font-semibold text-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
+                >
+                  <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>+91 9926961969</span>
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-daylight hover:border-cobalt/40 text-sm font-semibold text-ink hover:text-cobalt motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
+                >
+                  Write to us
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
