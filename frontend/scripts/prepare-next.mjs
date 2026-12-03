@@ -75,14 +75,12 @@ async function main() {
     process.exit(1);
   }
 
-  if (mode === "dev" || mode === "start") {
-    const portBusy = await isPortListening(targetPort);
-    if (portBusy) {
-      console.error(
-        `[av-care] Port ${targetPort} is already in use. Stop the existing server on port ${targetPort} before starting next ${mode}.`
-      );
-      process.exit(1);
-    }
+  const portBusy = await isPortListening(targetPort);
+  if (portBusy) {
+    console.error(
+      `[av-care] Port ${targetPort} is already in use. Stop the existing server on port ${targetPort} before running next ${mode}.`
+    );
+    process.exit(1);
   }
 
   if (mode === "start") {

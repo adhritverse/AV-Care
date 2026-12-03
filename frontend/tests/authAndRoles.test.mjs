@@ -141,3 +141,116 @@ test("ScrollToTop avoids heavy framer-motion bundle in public layout", () => {
   assert.equal(scrollFile.includes("framer-motion"), false);
   assert.match(scrollFile, /passive:\s*true/);
 });
+
+test("Doctor portal supports confirm/reject and booking flow handles idempotency & timeout verification", () => {
+  const docAppts = fs.readFileSync(
+    path.join(FRONTEND_SRC, "app", "doctor", "appointments", "page.tsx"),
+    "utf8"
+  );
+  assert.match(docAppts, /approveAppointment/);
+  assert.match(docAppts, /rejectAppointment/);
+
+  const docDash = fs.readFileSync(
+    path.join(FRONTEND_SRC, "app", "doctor", "dashboard", "page.tsx"),
+    "utf8"
+  );
+  assert.match(docDash, /approveAppointment/);
+  assert.match(docDash, /rejectAppointment/);
+
+  const bookingFlow = fs.readFileSync(
+    path.join(FRONTEND_SRC, "features", "appointments", "SevenStepBookingFlow.tsx"),
+    "utf8"
+  );
+  assert.match(bookingFlow, /idempotencyKey/);
+  assert.match(bookingFlow, /lookupAppointmentByIdempotencyKey/);
+  assert.match(bookingFlow, /Verifying booking status/i);
+
+  const statusBadge = fs.readFileSync(
+    path.join(FRONTEND_SRC, "components", "ui", "StatusBadge.tsx"),
+    "utf8"
+  );
+  assert.match(statusBadge, /Pending Doctor Confirmation/);
+});
+
+test("Persistent portal layouts and consolidated reports overview are configured", () => {
+  for (const rel of ["superadmin/layout.tsx", "admin/layout.tsx", "doctor/layout.tsx"]) {
+    assert.equal(fs.existsSync(path.join(FRONTEND_SRC, "app", rel)), true, `Missing persistent layout: ${rel}`);
+  }
+  const reportsConsole = fs.readFileSync(
+    path.join(FRONTEND_SRC, "features", "operations", "ReportsConsole.tsx"),
+    "utf8"
+  );
+  assert.match(reportsConsole, /getReportsOverview/);
+
+  const rootLayout = fs.readFileSync(path.join(FRONTEND_SRC, "app", "layout.tsx"), "utf8");
+  assert.equal(rootLayout.includes("ClerkProvider"), false, "RootLayout must not nest a duplicate ClerkProvider");
+
+  const portalShell = fs.readFileSync(path.join(FRONTEND_SRC, "components", "layout", "RolePortalShell.tsx"), "utf8");
+  assert.match(portalShell, /errorUpdateCount\s*>=\s*2/);
+  assert.match(portalShell, /navigator\.onLine/);
+});
+
+test("CareJourneySection preserves 5 stages, zig-zag SVG path, custom ambulance SVG, and reduced-motion support", () => {
+  const homeFile = fs.readFileSync(path.join(FRONTEND_SRC, "app", "page.tsx"), "utf8");
+  assert.match(homeFile, /YOUR HEALTH\. OUR PRIORITY\./);
+  assert.match(homeFile, /Better Care\./);
+  assert.match(homeFile, /Healthier/);
+  assert.match(homeFile, /HeroHeartStethoscopeArt/);
+  assert.equal(/Explore Care|Prepare for Consultation|AmbulanceIllustration/.test(homeFile), false, "Hero page must keep 5-step journey & ambulance isolated to CareJourneySection");
+
+  const journeyFile = fs.readFileSync(
+    path.join(FRONTEND_SRC, "components", "sections", "CareJourneySection.tsx"),
+    "utf8"
+  );
+  const ambFile = fs.readFileSync(
+    path.join(FRONTEND_SRC, "components", "sections", "AmbulanceIllustration.tsx"),
+    "utf8"
+  );
+  assert.match(journeyFile, /The AV Care Journey/);
+  assert.match(journeyFile, /Browse Health Packages/);
+  assert.match(journeyFile, /getPointAtLength/);
+  assert.match(journeyFile, /prefers-reduced-motion:\s*reduce/);
+  assert.match(ambFile, /<svg[\s\S]*viewBox=/);
+});
+
+test("AuthSessionProvider enforces single-flight sync, logout cache isolation, and 401-only refresh retry", () => {
+  const provider = fs.readFileSync(
+    path.join(FRONTEND_SRC, "components", "providers", "AuthSessionProvider.tsx"),
+    "utf8"
+  );
+  assert.match(provider, /TOKEN_REFRESHABLE_CODES/);
+  assert.match(provider, /skipCache:\s*true/);
+  assert.match(provider, /cancelQueries/);
+  assert.match(provider, /query\.queryKey\[0\]\s*!==\s*"public"/);
+  assert.match(provider, /candidate\.clerk_user_id\s*!==\s*userId/);
+  assert.match(provider, /syncInFlightRef/);
+  assert.match(provider, /authEpochRef/);
+
+  const guard = fs.readFileSync(
+    path.join(FRONTEND_SRC, "components", "auth", "RoleGuard.tsx"),
+    "utf8"
+  );
+  assert.match(guard, /key=\{profile\.clerk_user_id\}/);
+  assert.match(guard, /pageshow/);
+  assert.match(guard, /isLoggingOut/);
+});
+
+test("Every authenticated TanStack useQuery key is scoped by user identity", () => {
+  const files = listSourceFiles(FRONTEND_SRC);
+  for (const file of files) {
+    const content = fs.readFileSync(file, "utf8");
+    const matches = content.matchAll(/useQuery(?:<[^>]+>)?\(\{\s*[\r\n]+\s*queryKey:\s*\[([^\]]+)\]/g);
+    for (const m of matches) {
+      const keyBody = m[1];
+      const trimmed = keyBody.trim();
+      if (trimmed.startsWith('"public"') || trimmed.startsWith('"appointment", "availability"')) {
+        continue;
+      }
+      assert.equal(
+        /profile\?\.id|profile\?\.doctor_id|currentUser\?\.id|userId/.test(keyBody),
+        true,
+        `Unscoped authenticated useQuery queryKey [${keyBody}] found in ${path.relative(FRONTEND_SRC, file)}`
+      );
+    }
+  }
+});
