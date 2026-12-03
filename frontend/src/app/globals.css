@@ -1,11 +1,13 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-daylight: #F7F9FB;
+  --color-cream: #FAF7F2;
   --color-surface: #FFFFFF;
   --color-stone: #F2EFE9;
   --color-ink: #0F1F2E;
@@ -105,10 +107,60 @@ body {
   animation: av-float 4.5s ease-in-out infinite;
 }
 
+@keyframes av-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes av-beacon-pulse {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.34;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes av-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.av-amb-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: av-wheel-spin 0.65s linear infinite;
+}
+
+.av-amb-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: av-beacon-pulse 1.4s ease-in-out infinite;
+}
+
+.av-panel-enter {
+  animation: av-panel-enter 240ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-av-halo,
   .animate-av-tip,
-  .animate-av-float {
+  .animate-av-float,
+  .av-amb-wheel,
+  .av-amb-beacon,
+  .av-panel-enter {
     animation: none !important;
   }
 }

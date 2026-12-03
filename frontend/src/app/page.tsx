@@ -7,17 +7,16 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Building2,
-  CalendarCheck,
   Check,
   ChevronDown,
   ChevronRight,
   FileText,
-  Package,
   Phone,
   Stethoscope,
 } from "lucide-react";
 import PublicPageLayout from "@/components/layout/PublicPageLayout";
 import CareJourneySection from "@/components/sections/CareJourneySection";
+import HeroHeartStethoscopeArt from "@/components/sections/HeroHeartStethoscopeArt";
 import HeroLiveStatus from "@/components/sections/HeroLiveStatus";
 import { useAuthSession } from "@/components/providers/AuthSessionProvider";
 import { getDashboardPathForRole } from "@/lib/roles";
@@ -65,95 +64,99 @@ export default function HomePage() {
 
   return (
     <PublicPageLayout>
-      {/* 1. Asymmetric Editorial Hero */}
-      <section className="bg-surface border-b border-hairline">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-cobalt">
-              <span className="w-2 h-2 rounded-full bg-cobalt" />
-              <span>AV Care &bull; {HOSPITAL_INFO.operator}</span>
+      {/* 1. Editorial Serif Hero — sized dynamically to fit cleanly within 100svh - 65px navbar on desktop */}
+      <section className="bg-gradient-to-br from-[#FAF7F2] via-[#FFFFFF] to-[#F7F9FB] border-b border-hairline lg:min-h-[calc(100svh-65px)] flex items-center">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-[clamp(16px,2.2vh,32px)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-[clamp(16px,2.2vh,26px)]">
+            <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-cobalt">
+              <span className="h-px w-8 bg-cobalt/65" aria-hidden="true" />
+              <span>YOUR HEALTH. OUR PRIORITY.</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[3.25rem] font-bold text-ink tracking-[-0.025em] leading-[1.12]">
-              Healthcare guidance and scheduling built to feel calm from the first click.
-            </h1>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5 lg:gap-7">
+              <h1 className="font-serif text-[clamp(2.65rem,4.65vw,4.9rem)] font-semibold text-ink tracking-[-0.024em] leading-[1.03]">
+                Better Care.
+                <br />
+                A{" "}
+                <span className="relative inline-block text-cobalt">
+                  Healthier
+                  <svg
+                    viewBox="0 0 216 18"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 left-0 w-full h-[13px] -rotate-[1.4deg] overflow-visible"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M 3 12.5 C 58 5.2, 146 4.4, 213 9.5"
+                      stroke="#1B56DB"
+                      strokeWidth="3.1"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 22 15.5 C 80 11, 148 10.6, 198 13"
+                      stroke="#0D9488"
+                      strokeWidth="1.4"
+                      strokeOpacity="0.55"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                <br />
+                Tomorrow.
+              </h1>
 
-            <p className="text-base sm:text-lg text-slate-body leading-relaxed max-w-2xl">
-              Explore active clinical departments, inspect live physician schedules, and manage
-              consultations across verified patient and clinician portals.
+              <div className="shrink-0" aria-hidden="true">
+                <HeroHeartStethoscopeArt className="w-[108px] h-[76px] sm:w-[128px] sm:h-[92px] xl:w-[152px] xl:h-[108px]" />
+              </div>
+            </div>
+
+            <p className="text-base sm:text-[1.0625rem] xl:text-[1.15rem] text-slate-body leading-relaxed max-w-[36rem]">
+              Experience advanced healthcare, expert doctors, and compassionate care &mdash; all
+              under one roof.
             </p>
 
-            {/* Quick Care Finder */}
-            <form
-              onSubmit={handleQuickStart}
-              className="p-2 rounded-xl bg-daylight border border-hairline flex flex-col sm:flex-row gap-2.5 max-w-xl"
-            >
-              <label htmlFor="quick-care-select" className="sr-only">
-                Choose a department to begin booking
-              </label>
-              <div className="relative flex-1 min-w-0">
-                <select
-                  id="quick-care-select"
-                  aria-label="Choose a department to begin booking"
-                  value={quickDeptId || activeDepartments[0]?.id || ""}
-                  onChange={(e) => setQuickDeptId(e.target.value)}
-                  className="w-full h-11 appearance-none pl-3.5 pr-10 rounded-lg bg-surface border border-hairline text-sm font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus:border-cobalt cursor-pointer"
-                >
-                  {activeDepartments.length === 0 ? (
-                    <option value="">Browse all departments</option>
-                  ) : (
-                    activeDepartments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="w-4 h-4 text-slate-body pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-5 rounded-lg bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
+            {/* Primary CTA & Section Anchor */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              <Link
+                href={isSignedIn ? "/appointments/book" : "/sign-in"}
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-sm sm:text-base font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
               >
-                <span>{isSignedIn ? "Start Booking" : "Sign In to Book"}</span>
+                <span>Book Your Appointment</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
-              </button>
-            </form>
+              </Link>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
-              <Link
-                href="/doctors"
-                className="inline-flex items-center gap-2 min-h-[44px] py-1.5 text-sm font-semibold text-ink hover:text-cobalt hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+              <a
+                href="#care-journey"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-surface border border-hairline hover:border-slate-300 text-ink hover:text-cobalt text-sm sm:text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2"
               >
-                <Stethoscope className="w-4 h-4 text-cobalt shrink-0" />
-                <span>
-                  {activeDoctors.length > 0
-                    ? `Browse ${activeDoctors.length} Specialists`
-                    : "Find a Specialist"}
-                </span>
-              </Link>
-              <Link
-                href={workspaceHref}
-                className="inline-flex items-center gap-2 min-h-[44px] py-1.5 text-sm font-semibold text-ink hover:text-cobalt hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-              >
-                <CalendarCheck className="w-4 h-4 text-cobalt shrink-0" />
-                <span>{isSignedIn ? "Open My Workspace" : "Account Sign In"}</span>
-              </Link>
-              <Link
-                href="/packages"
-                className="inline-flex items-center gap-2 min-h-[44px] py-1.5 text-sm font-semibold text-ink hover:text-cobalt hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-              >
-                <Package className="w-4 h-4 text-cobalt shrink-0" />
-                <span>Preventive Health Packages</span>
-              </Link>
+                <span>How It Works</span>
+                <ChevronRight className="w-4 h-4 text-cobalt shrink-0" />
+              </a>
+            </div>
+
+            {/* Compact Editorial Trust Indicators */}
+            <div className="pt-4 border-t border-hairline/90 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs sm:text-sm font-medium text-ink">
+              {["Trusted Care", "Expert Doctors", "Quality Healthcare"].map((label) => (
+                <div key={label} className="inline-flex items-center gap-2">
+                  <span className="w-4 h-4 rounded-full bg-cobalt-tint text-cobalt inline-flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+                  </span>
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <HeroLiveStatus />
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <HeroLiveStatus
+              className="w-full max-w-[424px] xl:max-w-[438px]"
+              departments={activeDepartments}
+              selectedDeptId={quickDeptId}
+              onSelectDept={setQuickDeptId}
+              onQuickStart={handleQuickStart}
+              isSignedIn={isSignedIn}
+            />
           </div>
         </div>
       </section>
@@ -227,21 +230,18 @@ export default function HomePage() {
                       key={dept.id}
                       type="button"
                       onClick={() => setSelectedDeptIndex(idx)}
-                      className={`w-full min-h-[48px] text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cobalt ${
-                        active ? "bg-cobalt-tint" : "hover:bg-daylight"
-                      }`}
+                      className={`w-full min-h-[48px] text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cobalt ${active ? "bg-cobalt-tint" : "hover:bg-daylight"
+                        }`}
                     >
                       <span
-                        className={`text-sm font-semibold block truncate ${
-                          active ? "text-cobalt" : "text-ink"
-                        }`}
+                        className={`text-sm font-semibold block truncate ${active ? "text-cobalt" : "text-ink"
+                          }`}
                       >
                         {dept.name}
                       </span>
                       <ChevronRight
-                        className={`w-4 h-4 shrink-0 ${
-                          active ? "text-cobalt" : "text-slate-body"
-                        }`}
+                        className={`w-4 h-4 shrink-0 ${active ? "text-cobalt" : "text-slate-body"
+                          }`}
                       />
                     </button>
                   );
@@ -423,19 +423,17 @@ export default function HomePage() {
             {HEALTH_PACKAGES.map((pkg) => (
               <div
                 key={pkg.slug}
-                className={`rounded-2xl border p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-center transition-colors ${
-                  pkg.highlighted
-                    ? "bg-cobalt-tint/45 border-cobalt ring-1 ring-cobalt/15 shadow-sm"
-                    : "bg-surface border-hairline shadow-xs"
-                }`}
+                className={`rounded-2xl border p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-center transition-colors ${pkg.highlighted
+                  ? "bg-cobalt-tint/45 border-cobalt ring-1 ring-cobalt/15 shadow-sm"
+                  : "bg-surface border-hairline shadow-xs"
+                  }`}
               >
                 <div className="lg:col-span-4 space-y-2">
                   <span
-                    className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
-                      pkg.highlighted
-                        ? "bg-cobalt text-white"
-                        : "text-sage-teal bg-sage-tint"
-                    }`}
+                    className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${pkg.highlighted
+                      ? "bg-cobalt text-white"
+                      : "text-sage-teal bg-sage-tint"
+                      }`}
                   >
                     {pkg.tierLabel}
                   </span>
@@ -461,9 +459,8 @@ export default function HomePage() {
                 <div className="lg:col-span-3 flex flex-col justify-center lg:items-end">
                   <Link
                     href={`/appointments/book?package=${encodeURIComponent(pkg.name)}`}
-                    className={`w-full lg:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
-                      pkg.highlighted ? "shadow-sm" : ""
-                    }`}
+                    className={`w-full lg:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-cobalt hover:bg-cobalt-dark active:bg-cobalt-dark text-white text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${pkg.highlighted ? "shadow-sm" : ""
+                      }`}
                   >
                     <span>Book This Package</span>
                     <ArrowRight className="w-3.5 h-3.5" />
