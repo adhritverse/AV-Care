@@ -8,6 +8,7 @@ from core.authentication import (
     ROLE_DOCTOR,
     ROLE_PATIENT,
     ROLE_SUPER_ADMIN,
+    invalidate_cached_auth_profile,
 )
 from core.exceptions import ForbiddenException, NotFoundException
 from core.validators import to_object_id, utc_now
@@ -105,10 +106,16 @@ def update_patient_record(actor: ClerkUser, patient_id: str, updates: dict[str, 
             patient_updates[k] = v
 
     if user_updates and patient.get("user_id"):
+        user_doc = get_collection("users").find_one(
+            {"_id": to_object_id(patient["user_id"], "user_id")},
+            {"clerk_user_id": 1},
+        )
         get_collection("users").update_one(
             {"_id": to_object_id(patient["user_id"], "user_id")},
             {"$set": {**user_updates, "updated_at": utc_now()}},
         )
+        if user_doc and user_doc.get("clerk_user_id"):
+            invalidate_cached_auth_profile(str(user_doc["clerk_user_id"]))
     if patient_updates:
         _repo.update_by_id(patient_id, patient_updates)
 

@@ -79,7 +79,7 @@ def get_role_capabilities(role: str) -> dict[str, bool]:
         "book_appointment": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_PATIENT),
         "view_all_appointments": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN),
         "view_assigned_appointments": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_DOCTOR),
-        "approve_reject_appointments": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN),
+        "approve_reject_appointments": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_DOCTOR),
         "manage_schedules": role in (ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_DOCTOR),
         "manage_medical_records": role in (ROLE_SUPER_ADMIN, ROLE_DOCTOR),
         "view_own_records": role == ROLE_PATIENT,

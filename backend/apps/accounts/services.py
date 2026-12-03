@@ -9,6 +9,7 @@ from core.authentication import (
     ROLE_DOCTOR,
     ROLE_PATIENT,
     ROLE_SUPER_ADMIN,
+    invalidate_cached_auth_profile,
 )
 from core.exceptions import ConflictException, ForbiddenException, NotFoundException, ValidationException
 from core.permissions import get_role_capabilities
@@ -67,6 +68,7 @@ def sync_authenticated_user(user: ClerkUser) -> dict[str, Any]:
                     if updated:
                         user.email = updated.get("email", user.email)
                         user.name = updated.get("name", user.name)
+                        invalidate_cached_auth_profile(user.clerk_user_id)
             cache.set(cache_key, True, timeout=300)
 
     if user.role == ROLE_PATIENT and not user.patient_id:
@@ -190,10 +192,13 @@ def process_clerk_webhook(event_id: str, event_payload: dict[str, Any]) -> dict[
             resource_id=user_doc["id"],
             metadata={"clerk_user_id": clerk_user_id},
         )
+        if user_doc.get("clerk_user_id"):
+            invalidate_cached_auth_profile(user_doc["clerk_user_id"])
         return {"processed": True, "event_type": event_type, "user_id": user_doc["id"]}
 
     if event_type == "user.deleted":
         deactivated = _user_repo.soft_deactivate_by_clerk_id(clerk_user_id)
+        invalidate_cached_auth_profile(clerk_user_id)
         if deactivated:
             record_audit_event(
                 actor_user_id="clerk_webhook",
@@ -223,6 +228,7 @@ def update_user_role(actor: ClerkUser, target_user_id: str, new_role: str) -> di
             raise ConflictException("Cannot demote the last active Super Admin account.")
 
     updated = _user_repo.update_by_id(target_user_id, {"role": new_role})
+    invalidate_cached_auth_profile(target.get("clerk_user_id", ""))
     record_audit_event(
         actor_user_id=actor.id,
         actor_role=actor.role,
@@ -246,6 +252,7 @@ def update_user_status(actor: ClerkUser, target_user_id: str, new_status: str) -
         raise ConflictException("You cannot suspend or deactivate your own Super Admin account.")
 
     updated = _user_repo.update_by_id(target_user_id, {"status": new_status})
+    invalidate_cached_auth_profile(target.get("clerk_user_id", ""))
     record_audit_event(
         actor_user_id=actor.id,
         actor_role=actor.role,
@@ -273,6 +280,7 @@ def provision_admin_account(actor: ClerkUser, payload: dict[str, Any]) -> dict[s
                 "status": "ACTIVE",
             },
         )
+        invalidate_cached_auth_profile(payload["clerk_user_id"])
         record_audit_event(
             actor_user_id=actor.id,
             actor_role=actor.role,
@@ -403,23 +411,9 @@ def list_admin_accounts() -> list[dict[str, Any]]:
         .sort("created_at", DESCENDING)
         .limit(200)
     )
-    admins = [serialize_doc(doc) for doc in cursor if doc]
-    from datetime import datetime, timezone
-
+    admins = [doc for doc in (serialize_doc(raw) for raw in cursor) if doc is not None]
     now = utc_now()
-    for admin in admins:
-        exp = admin.get("expires_at")
-        if admin.get("status") in ("INVITED", "PENDING") and exp is not None:
-            try:
-                exp_dt = datetime.fromisoformat(exp.replace("Z", "+00:00")) if isinstance(exp, str) else exp
-            except ValueError:
-                exp_dt = None
-            if exp_dt is not None:
-                if getattr(exp_dt, "tzinfo", None) is None:
-                    exp_dt = exp_dt.replace(tzinfo=timezone.utc)
-                if exp_dt <= now:
-                    admin["invitation_status"] = "EXPIRED"
-    return admins
+    return [_compute_expiry_flag(admin, now) for admin in admins]
 
 
 def _cleanup_unused_patient_stub(user_id: str) -> None:
@@ -435,19 +429,11 @@ def _cleanup_unused_patient_stub(user_id: str) -> None:
 
 
 def _compute_expiry_flag(admin: dict[str, Any], now) -> dict[str, Any]:
-    from datetime import datetime, timezone
+    from core.validators import parse_utc_datetime
 
-    exp = admin.get("expires_at")
-    if admin.get("status") in ("INVITED", "PENDING") and exp is not None:
-        try:
-            exp_dt = datetime.fromisoformat(exp.replace("Z", "+00:00")) if isinstance(exp, str) else exp
-        except ValueError:
-            exp_dt = None
-        if exp_dt is not None:
-            if getattr(exp_dt, "tzinfo", None) is None:
-                exp_dt = exp_dt.replace(tzinfo=timezone.utc)
-            if exp_dt <= now:
-                admin["invitation_status"] = "EXPIRED"
+    exp_dt = parse_utc_datetime(admin.get("expires_at"))
+    if admin.get("status") in ("INVITED", "PENDING") and exp_dt is not None and exp_dt <= now:
+        admin["invitation_status"] = "EXPIRED"
     return admin
 
 
@@ -515,6 +501,7 @@ def invite_or_link_staff_account(
                 },
             )
             _cleanup_unused_patient_stub(target["id"])
+            invalidate_cached_auth_profile(clerk_user_id)
             user_doc = updated or target
         else:
             user_doc = _user_repo.insert_one(
@@ -723,6 +710,7 @@ def revoke_staff_invitation(actor: ClerkUser, user_id: str, *, allow_admin_actor
         target["id"],
         {"status": "INACTIVE", "invitation_status": "REVOKED"},
     ) or target
+    invalidate_cached_auth_profile(target.get("clerk_user_id", ""))
 
     record_audit_event(
         actor_user_id=actor.id,

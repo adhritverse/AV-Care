@@ -2,7 +2,7 @@
 from rest_framework import status
 from rest_framework.views import APIView
 
-from core.authentication import ROLE_DOCTOR, ROLE_PATIENT
+from core.authentication import ROLE_DOCTOR
 from core.exceptions import NotFoundException
 from core.pagination import build_pagination_meta, parse_pagination_params
 from core.permissions import IsAdminOrSuperAdmin, IsAuthenticatedUser, IsPatient

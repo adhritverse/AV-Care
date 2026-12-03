@@ -3,7 +3,8 @@ import re
 from typing import Any, Optional
 from pymongo import DESCENDING
 
-from core.validators import serialize_doc, to_object_id
+from core.exceptions import ValidationException
+from core.validators import to_object_id
 from database.base_repository import BaseRepository
 from database.connection import get_collection
 
@@ -29,7 +30,7 @@ class PatientRepository(BaseRepository):
                     patient_doc["email"] = user.get("email", "")
                     patient_doc["phone"] = user.get("phone", "")
                     patient_doc["account_status"] = user.get("status", "ACTIVE")
-            except Exception:
+            except ValidationException:
                 pass
         return patient_doc
 

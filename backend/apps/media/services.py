@@ -6,7 +6,6 @@ from core.authentication import (
     ClerkUser,
     ROLE_ADMIN,
     ROLE_DOCTOR,
-    ROLE_PATIENT,
     ROLE_SUPER_ADMIN,
 )
 from core.exceptions import ForbiddenException, NotFoundException, ValidationException

@@ -1,12 +1,17 @@
 """Doctor provisioning, onboarding, and management service."""
-from datetime import datetime, timezone
 import re
 import uuid
 from typing import Any
 
-from core.authentication import ClerkUser, ROLE_ADMIN, ROLE_DOCTOR, ROLE_SUPER_ADMIN
+from core.authentication import (
+    ClerkUser,
+    ROLE_ADMIN,
+    ROLE_DOCTOR,
+    ROLE_SUPER_ADMIN,
+    invalidate_cached_auth_profile,
+)
 from core.exceptions import ConflictException, ForbiddenException, NotFoundException, ValidationException
-from core.validators import to_object_id, utc_now
+from core.validators import parse_utc_datetime, to_object_id, utc_now
 from database.connection import get_collection
 from apps.accounts.services import (
     invite_or_link_staff_account,
@@ -33,16 +38,9 @@ def _apply_user_onboarding_fields(doc: dict[str, Any], user_doc: dict[str, Any],
     doc["clerk_user_id"] = user_doc.get("clerk_user_id", "")
     inv_status = user_doc.get("invitation_status", "")
     exp = user_doc.get("expires_at")
-    if user_doc.get("status") in ("INVITED", "PENDING") and exp is not None:
-        try:
-            exp_dt = datetime.fromisoformat(exp.replace("Z", "+00:00")) if isinstance(exp, str) else exp
-        except ValueError:
-            exp_dt = None
-        if exp_dt is not None:
-            if getattr(exp_dt, "tzinfo", None) is None:
-                exp_dt = exp_dt.replace(tzinfo=timezone.utc)
-            if exp_dt <= now:
-                inv_status = "EXPIRED"
+    exp_dt = parse_utc_datetime(exp)
+    if user_doc.get("status") in ("INVITED", "PENDING") and exp_dt is not None and exp_dt <= now:
+        inv_status = "EXPIRED"
     doc["invitation_status"] = inv_status or (
         "ACCEPTED" if user_doc.get("status") == "ACTIVE" else "PENDING"
     )
@@ -62,7 +60,7 @@ def enrich_doctors_with_onboarding(items: list[dict[str, Any]]) -> list[dict[str
         if uid:
             try:
                 user_oids.append(to_object_id(uid, "user_id"))
-            except Exception:
+            except ValidationException:
                 pass
     if not user_oids:
         for item in items:
@@ -117,6 +115,7 @@ def create_doctor(actor: ClerkUser, data: dict[str, Any]) -> dict[str, Any]:
                 {"_id": existing_user["_id"]},
                 {"$set": {"role": ROLE_DOCTOR, "status": "ACTIVE", "updated_at": now}},
             )
+            invalidate_cached_auth_profile(clerk_user_id)
             linked_user_id = str(existing_user["_id"])
         else:
             res = users_col.insert_one(

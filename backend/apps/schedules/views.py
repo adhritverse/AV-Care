@@ -3,9 +3,10 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from core.exceptions import NotFoundException, ValidationException
+from core.authentication import ROLE_DOCTOR
+from core.exceptions import ForbiddenException, NotFoundException, ValidationException
 from core.pagination import build_pagination_meta, parse_pagination_params
-from core.permissions import IsAdminOrSuperAdmin, IsAuthenticatedUser, IsDoctor
+from core.permissions import IsAdminOrSuperAdmin, IsDoctor, IsDoctorOrAdmin
 from core.responses import success_response
 from core.validators import utc_now, validate_date_str
 from apps.doctors.repository import DoctorRepository
@@ -24,13 +25,15 @@ _doctor_repo = DoctorRepository()
 class ScheduleListCreateView(APIView):
     def get_permissions(self):
         if self.request.method == "GET":
-            return [IsAuthenticatedUser()]
+            return [IsDoctorOrAdmin()]
         return [IsAdminOrSuperAdmin()]
 
     def get(self, request):
         page, page_size = parse_pagination_params(request.query_params)
         query: dict = {}
-        if doctor_id := request.query_params.get("doctor_id"):
+        if request.user.role == ROLE_DOCTOR:
+            query["doctor_id"] = request.user.doctor_id or "__none__"
+        elif doctor_id := request.query_params.get("doctor_id"):
             query["doctor_id"] = doctor_id.strip()
         if status_filter := request.query_params.get("status"):
             query["status"] = status_filter.strip().upper()
@@ -55,13 +58,15 @@ class ScheduleListCreateView(APIView):
 class ScheduleDetailView(APIView):
     def get_permissions(self):
         if self.request.method == "GET":
-            return [IsAuthenticatedUser()]
+            return [IsDoctorOrAdmin()]
         return [IsAdminOrSuperAdmin()]
 
     def get(self, request, schedule_id: str):
         item = _repo.find_by_id(schedule_id)
         if not item:
             raise NotFoundException("Schedule not found.")
+        if request.user.role == ROLE_DOCTOR and item.get("doctor_id") != request.user.doctor_id:
+            raise ForbiddenException("Doctors may only inspect their own schedule.")
         return success_response(data=item, message="Schedule retrieved successfully")
 
     def patch(self, request, schedule_id: str):

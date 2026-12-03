@@ -1,5 +1,4 @@
 """Doctor schedule PyMongo repository."""
-from pymongo import ASCENDING
 from database.base_repository import BaseRepository
 
 

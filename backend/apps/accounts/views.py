@@ -3,7 +3,12 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from core.authentication import ROLE_ADMIN, ROLE_SUPER_ADMIN
+from core.authentication import (
+    AuthoritativeClerkJWTAuthentication,
+    ROLE_ADMIN,
+    ROLE_SUPER_ADMIN,
+    invalidate_cached_auth_profile,
+)
 from core.exceptions import ForbiddenException, NotFoundException
 from core.pagination import build_pagination_meta, parse_pagination_params
 from core.permissions import (
@@ -52,6 +57,7 @@ class ClerkWebhookView(APIView):
 
 
 class AuthSyncView(APIView):
+    authentication_classes = [AuthoritativeClerkJWTAuthentication]
     permission_classes = [IsAuthenticatedUser]
     throttle_classes = [AuthSyncRateThrottle]
 
@@ -61,6 +67,7 @@ class AuthSyncView(APIView):
 
 
 class AuthMeView(APIView):
+    authentication_classes = [AuthoritativeClerkJWTAuthentication]
     permission_classes = [IsAuthenticatedUser]
 
     def get(self, request):
@@ -82,6 +89,7 @@ class AuthMeView(APIView):
         if updated:
             request.user.name = updated.get("name", request.user.name)
             request.user.phone = updated.get("phone", request.user.phone)
+            invalidate_cached_auth_profile(request.user.clerk_user_id)
         return success_response(
             data=build_auth_profile_payload(request.user),
             message="Profile updated successfully",
@@ -89,6 +97,7 @@ class AuthMeView(APIView):
 
 
 class AuthPermissionsView(APIView):
+    authentication_classes = [AuthoritativeClerkJWTAuthentication]
     permission_classes = [IsAuthenticatedUser]
 
     def get(self, request):
@@ -137,10 +146,11 @@ class UserDetailView(APIView):
         return success_response(data=target, message="User retrieved successfully")
 
     def patch(self, request, user_id: str):
-        self._get_accessible_user(request.user, user_id)
+        target = self._get_accessible_user(request.user, user_id)
         serializer = AdminUserUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         updated = _user_repo.update_by_id(user_id, serializer.validated_data)
+        invalidate_cached_auth_profile(target.get("clerk_user_id", ""))
         return success_response(data=updated, message="User updated successfully")
 
 
