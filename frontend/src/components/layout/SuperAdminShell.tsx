@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { RolePortalShell, type RoleNavItem } from "@/components/layout/RolePortalShell";
 
-const SUPER_ADMIN_NAV: RoleNavItem[] = [
+export const SUPER_ADMIN_NAV: RoleNavItem[] = [
   { label: "Platform Overview", href: "/superadmin/dashboard", icon: LayoutDashboard, exact: true },
   { label: "User Management", href: "/superadmin/users", icon: UserCog },
   { label: "Administrators", href: "/superadmin/admins", icon: ShieldCheck },
@@ -28,25 +28,30 @@ const SUPER_ADMIN_NAV: RoleNavItem[] = [
   { label: "System & Org Settings", href: "/superadmin/settings", icon: Settings },
 ];
 
+export const SUPER_ADMIN_ROLES: ("SUPER_ADMIN")[] = ["SUPER_ADMIN"];
+
 export default function SuperAdminShell({
   title,
   subtitle,
   actions,
+  isLayout = false,
   children,
 }: {
-  title: string;
+  title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  isLayout?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <RolePortalShell
-      allowedRoles={["SUPER_ADMIN"]}
+      allowedRoles={SUPER_ADMIN_ROLES}
       portalLabel="Super Admin Governance"
       navItems={SUPER_ADMIN_NAV}
       title={title}
       subtitle={subtitle}
       actions={actions}
+      isLayout={isLayout}
     >
       {children}
     </RolePortalShell>

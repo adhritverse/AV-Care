@@ -14,17 +14,16 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Appointment } from "@/types/api";
 
 export default function PatientDashboardPage() {
-  const { profile, getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const dashQuery = useQuery({
     queryKey: ["dashboard", "patient", profile?.id],
     enabled: Boolean(profile?.id),
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getPatientDashboard(token);
-      return res.data;
-    },
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getPatientDashboard(token);
+        return res.data;
+      }),
   });
 
   const payload = dashQuery.data as
@@ -57,7 +56,13 @@ export default function PatientDashboardPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard label="Upcoming Visits" value={m.upcoming ?? 0} icon={Calendar} tone="primary" />
-            <StatCard label="Awaiting Confirmation" value={m.pending ?? 0} icon={Clock} tone="warning" />
+            <StatCard
+              label="Pending Confirmation"
+              value={m.pending ?? 0}
+              supporting="Reviewed by your doctor"
+              icon={Clock}
+              tone="warning"
+            />
             <StatCard label="Completed Visits" value={m.completed ?? 0} icon={CheckCircle2} tone="teal" />
             <StatCard label="Unread Updates" value={m.unread_notifications ?? 0} icon={Bell} tone="sky" />
           </div>

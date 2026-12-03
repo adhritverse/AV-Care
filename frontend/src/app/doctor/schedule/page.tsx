@@ -12,7 +12,7 @@ import { healthcareApi } from "@/services/healthcareApi";
 const WEEK_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 export default function DoctorSchedulePage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [workingDays, setWorkingDays] = useState<string[]>([]);
@@ -24,13 +24,13 @@ export default function DoctorSchedulePage() {
   const [saving, setSaving] = useState(false);
 
   const scheduleQuery = useQuery({
-    queryKey: ["doctor", "my-schedule"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getMyDoctorSchedule(token);
-      return res.data;
-    },
+    queryKey: ["doctor", "my-schedule", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getMyDoctorSchedule(token);
+        return res.data;
+      }),
   });
 
   useEffect(() => {

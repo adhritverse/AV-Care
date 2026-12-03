@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import SuperAdminShell from "@/components/layout/SuperAdminShell";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
@@ -16,7 +16,7 @@ import type { AuthUserProfile, UserRole } from "@/types/api";
 const ROLES: UserRole[] = ["PATIENT", "DOCTOR", "ADMIN", "SUPER_ADMIN"];
 
 export default function SuperAdminUsersPage() {
-  const { profile: currentUser, getFreshToken } = useAuthSession();
+  const { profile: currentUser, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [roleFilter, setRoleFilter] = useState("");
@@ -28,17 +28,18 @@ export default function SuperAdminUsersPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const usersQuery = useQuery({
-    queryKey: ["superadmin", "users", roleFilter, statusFilter, debouncedSearch, page],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      return healthcareApi.listUsers(token, {
-        role: roleFilter || undefined,
-        status: statusFilter || undefined,
-        search: debouncedSearch.trim() || undefined,
-        page,
-      });
-    },
+    queryKey: ["superadmin", "users", currentUser?.id, roleFilter, statusFilter, debouncedSearch, page],
+    enabled: Boolean(currentUser?.id),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      executeAuthenticated(async (token) =>
+        healthcareApi.listUsers(token, {
+          role: roleFilter || undefined,
+          status: statusFilter || undefined,
+          search: debouncedSearch.trim() || undefined,
+          page,
+        })
+      ),
   });
 
   const handleRoleChange = async (user: AuthUserProfile, nextRole: string) => {

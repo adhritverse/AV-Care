@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { RolePortalShell, type RoleNavItem } from "@/components/layout/RolePortalShell";
 
-const ADMIN_NAV: RoleNavItem[] = [
+export const ADMIN_NAV: RoleNavItem[] = [
   { label: "Operations Overview", href: "/admin/dashboard", icon: LayoutDashboard, exact: true },
   { label: "Appointments", href: "/admin/appointments", icon: Calendar },
   { label: "Patients", href: "/admin/patients", icon: Users },
@@ -24,25 +24,30 @@ const ADMIN_NAV: RoleNavItem[] = [
   { label: "My Profile", href: "/admin/profile", icon: User },
 ];
 
+export const ADMIN_ROLES: ("ADMIN")[] = ["ADMIN"];
+
 export default function AdminShell({
   title,
   subtitle,
   actions,
+  isLayout = false,
   children,
 }: {
-  title: string;
+  title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  isLayout?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <RolePortalShell
-      allowedRoles={["ADMIN"]}
+      allowedRoles={ADMIN_ROLES}
       portalLabel="Hospital Operations"
       navItems={ADMIN_NAV}
       title={title}
       subtitle={subtitle}
       actions={actions}
+      isLayout={isLayout}
     >
       {children}
     </RolePortalShell>

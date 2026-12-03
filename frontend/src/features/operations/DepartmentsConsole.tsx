@@ -12,7 +12,7 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Department } from "@/types/api";
 
 export default function DepartmentsConsole({ canArchive = false }: { canArchive?: boolean }) {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -27,7 +27,8 @@ export default function DepartmentsConsole({ canArchive = false }: { canArchive?
   });
 
   const deptsQuery = useQuery({
-    queryKey: ["admin", "departments"],
+    queryKey: ["admin", "departments", profile?.id],
+    enabled: Boolean(profile?.id),
     queryFn: async () => {
       const res = await healthcareApi.listDepartments({ status: "ALL", page: 1, page_size: 50 });
       return res.data;

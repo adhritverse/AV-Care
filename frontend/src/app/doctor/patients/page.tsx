@@ -18,33 +18,33 @@ interface AssignedPatientSummary {
 }
 
 export default function DoctorPatientsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const query = useQuery({
-    queryKey: ["doctor", "assigned-patients"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.listDoctorMyAppointments(token, { page: 1, page_size: 100 });
-      const map = new Map<string, AssignedPatientSummary>();
-      for (const appt of res.data) {
-        const existing = map.get(appt.patient_id);
-        if (!existing) {
-          map.set(appt.patient_id, {
-            patient_id: appt.patient_id,
-            patient_name: appt.patient_name || appt.patient_id,
-            visits: 1,
-            last_visit_date: appt.date,
-          });
-        } else {
-          existing.visits += 1;
-          if (appt.date > existing.last_visit_date) {
-            existing.last_visit_date = appt.date;
+    queryKey: ["doctor", "assigned-patients", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listDoctorMyAppointments(token, { page: 1, page_size: 100 });
+        const map = new Map<string, AssignedPatientSummary>();
+        for (const appt of res.data) {
+          const existing = map.get(appt.patient_id);
+          if (!existing) {
+            map.set(appt.patient_id, {
+              patient_id: appt.patient_id,
+              patient_name: appt.patient_name || appt.patient_id,
+              visits: 1,
+              last_visit_date: appt.date,
+            });
+          } else {
+            existing.visits += 1;
+            if (appt.date > existing.last_visit_date) {
+              existing.last_visit_date = appt.date;
+            }
           }
         }
-      }
-      return Array.from(map.values());
-    },
+        return Array.from(map.values());
+      }),
   });
 
   const columns: ColumnDef<AssignedPatientSummary>[] = [

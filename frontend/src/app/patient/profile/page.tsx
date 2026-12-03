@@ -25,6 +25,7 @@ export default function PatientProfilePage() {
 
   const patientQuery = useQuery({
     queryKey: ["patient", "me", profile?.id],
+    enabled: Boolean(profile?.id),
     queryFn: async () => {
       const token = await getFreshToken();
       if (!token) throw new Error("Missing token.");

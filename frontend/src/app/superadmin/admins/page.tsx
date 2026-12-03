@@ -13,7 +13,7 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { AuthUserProfile } from "@/types/api";
 
 export default function SuperAdminAdminsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [showInviteForm, setShowInviteForm] = useState(false);
@@ -29,13 +29,13 @@ export default function SuperAdminAdminsPage() {
   });
 
   const adminsQuery = useQuery({
-    queryKey: ["superadmin", "admins"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.listAdmins(token);
-      return res.data;
-    },
+    queryKey: ["superadmin", "admins", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listAdmins(token);
+        return res.data;
+      }),
   });
 
   const handleInvite = async (e: React.FormEvent) => {
@@ -331,6 +331,7 @@ export default function SuperAdminAdminsPage() {
                 ? adminsQuery.error.message
                 : "Failed to load administrator roster."
             }
+            statusCode={adminsQuery.error instanceof ApiClientError ? adminsQuery.error.status : undefined}
             onRetry={() => void adminsQuery.refetch()}
           />
         ) : (

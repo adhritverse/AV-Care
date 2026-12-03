@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { RolePortalShell, type RoleNavItem } from "@/components/layout/RolePortalShell";
 
-const DOCTOR_NAV: RoleNavItem[] = [
+export const DOCTOR_NAV: RoleNavItem[] = [
   { label: "Clinical Overview", href: "/doctor/dashboard", icon: LayoutDashboard, exact: true },
   { label: "My Appointments", href: "/doctor/appointments", icon: Calendar },
   { label: "My Schedule", href: "/doctor/schedule", icon: Clock },
@@ -20,25 +20,30 @@ const DOCTOR_NAV: RoleNavItem[] = [
   { label: "My Profile", href: "/doctor/profile", icon: User },
 ];
 
+export const DOCTOR_ROLES: ("DOCTOR")[] = ["DOCTOR"];
+
 export default function DoctorShell({
   title,
   subtitle,
   actions,
+  isLayout = false,
   children,
 }: {
-  title: string;
+  title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  isLayout?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <RolePortalShell
-      allowedRoles={["DOCTOR"]}
+      allowedRoles={DOCTOR_ROLES}
       portalLabel="Clinician Workspace"
       navItems={DOCTOR_NAV}
       title={title}
       subtitle={subtitle}
       actions={actions}
+      isLayout={isLayout}
     >
       {children}
     </RolePortalShell>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
 import { ErrorState } from "@/components/ui/StateFeedback";
@@ -13,7 +13,7 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import type { PatientProfile } from "@/types/api";
 
 export default function PatientsConsole({ detailBasePath }: { detailBasePath: string }) {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState("");
@@ -35,16 +35,17 @@ export default function PatientsConsole({ detailBasePath }: { detailBasePath: st
   });
 
   const query = useQuery({
-    queryKey: ["admin", "patients", debouncedSearch, page],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      return healthcareApi.listPatients(token, {
-        search: debouncedSearch.trim() || undefined,
-        page,
-        page_size: 20,
-      });
-    },
+    queryKey: ["admin", "patients", profile?.id, debouncedSearch, page],
+    enabled: Boolean(profile?.id),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      executeAuthenticated(async (token) =>
+        healthcareApi.listPatients(token, {
+          search: debouncedSearch.trim() || undefined,
+          page,
+          page_size: 20,
+        })
+      ),
   });
 
   const handleCreate = async (e: React.FormEvent) => {

@@ -14,7 +14,7 @@ import type { DoctorSchedule } from "@/types/api";
 const WEEK_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 export default function SchedulesConsole() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -28,16 +28,16 @@ export default function SchedulesConsole() {
   const [slotDuration, setSlotDuration] = useState(30);
 
   const schedulesQuery = useQuery({
-    queryKey: ["admin", "schedules"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      return healthcareApi.listSchedules(token, { page: 1, page_size: 50 });
-    },
+    queryKey: ["admin", "schedules", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) =>
+        healthcareApi.listSchedules(token, { page: 1, page_size: 50 })
+      ),
   });
 
   const doctorsQuery = useQuery({
-    queryKey: ["doctors", "active"],
+    queryKey: ["public", "doctors", "active-list"],
     queryFn: async () => {
       const res = await healthcareApi.listDoctors({ status: "ACTIVE", page: 1, page_size: 50 });
       return res.data;

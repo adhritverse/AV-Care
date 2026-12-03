@@ -15,16 +15,16 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Appointment, AuditLogEntry } from "@/types/api";
 
 export default function SuperAdminDashboardPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const dashQuery = useQuery({
-    queryKey: ["dashboard", "super-admin"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getSuperAdminDashboard(token);
-      return res.data;
-    },
+    queryKey: ["dashboard", "super-admin", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getSuperAdminDashboard(token);
+        return res.data;
+      }),
   });
 
   const payload = dashQuery.data as

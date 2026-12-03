@@ -15,16 +15,16 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Appointment } from "@/types/api";
 
 export default function AdminDashboardPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const dashQuery = useQuery({
-    queryKey: ["dashboard", "admin"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getAdminDashboard(token);
-      return res.data;
-    },
+    queryKey: ["dashboard", "admin", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getAdminDashboard(token);
+        return res.data;
+      }),
   });
 
   const payload = dashQuery.data as

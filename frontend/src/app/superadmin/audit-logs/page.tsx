@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import SuperAdminShell from "@/components/layout/SuperAdminShell";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
 import { ErrorState } from "@/components/ui/StateFeedback";
@@ -11,23 +11,24 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { AuditLogEntry } from "@/types/api";
 
 export default function SuperAdminAuditLogsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
   const [actionFilter, setActionFilter] = useState("");
   const [resourceFilter, setResourceFilter] = useState("");
   const [page, setPage] = useState(1);
 
   const logsQuery = useQuery({
-    queryKey: ["superadmin", "audit-logs", actionFilter, resourceFilter, page],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      return healthcareApi.listAuditLogs(token, {
-        action: actionFilter.trim() || undefined,
-        resource_type: resourceFilter.trim() || undefined,
-        page,
-        page_size: 25,
-      });
-    },
+    queryKey: ["superadmin", "audit-logs", profile?.id, actionFilter, resourceFilter, page],
+    enabled: Boolean(profile?.id),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      executeAuthenticated(async (token) =>
+        healthcareApi.listAuditLogs(token, {
+          action: actionFilter.trim() || undefined,
+          resource_type: resourceFilter.trim() || undefined,
+          page,
+          page_size: 25,
+        })
+      ),
   });
 
   const columns: ColumnDef<AuditLogEntry>[] = [
@@ -102,6 +103,7 @@ export default function SuperAdminAuditLogsPage() {
                 ? logsQuery.error.message
                 : "Failed to load audit logs."
             }
+            statusCode={logsQuery.error instanceof ApiClientError ? logsQuery.error.status : undefined}
             onRetry={() => void logsQuery.refetch()}
           />
         ) : (

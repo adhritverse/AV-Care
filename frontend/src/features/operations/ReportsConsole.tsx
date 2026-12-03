@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
 import { ErrorState, SkeletonRows } from "@/components/ui/StateFeedback";
@@ -12,31 +12,28 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Appointment } from "@/types/api";
 
 export default function ReportsConsole() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
   const query = useQuery({
-    queryKey: ["admin", "reports", startDate, endDate, statusFilter],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const [apptReport, docReport, deptReport] = await Promise.all([
-        healthcareApi.getAppointmentsReport(token, {
+    queryKey: ["admin", "reports", profile?.id, startDate, endDate, statusFilter],
+    enabled: Boolean(profile?.id),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getReportsOverview(token, {
           start_date: startDate || undefined,
           end_date: endDate || undefined,
           status: statusFilter || undefined,
-        }),
-        healthcareApi.getDoctorsReport(token),
-        healthcareApi.getDepartmentsReport(token),
-      ]);
-      return {
-        appointments: apptReport.data.rows,
-        doctors: docReport.data.rows,
-        departments: deptReport.data.rows,
-      };
-    },
+        });
+        return {
+          appointments: res.data.rows,
+          doctors: res.data.doctors,
+          departments: res.data.departments,
+        };
+      }),
   });
 
   const exportCsv = () => {
@@ -149,6 +146,7 @@ export default function ReportsConsole() {
           message={
             query.error instanceof ApiClientError ? query.error.message : "Failed to load reports."
           }
+          statusCode={query.error instanceof ApiClientError ? query.error.status : undefined}
           onRetry={() => void query.refetch()}
         />
       ) : (

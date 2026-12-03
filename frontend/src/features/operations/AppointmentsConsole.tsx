@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Search, X } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -25,7 +25,7 @@ const STATUS_OPTIONS: (AppointmentStatus | "ALL")[] = [
 ];
 
 export default function AppointmentsConsole() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -43,18 +43,19 @@ export default function AppointmentsConsole() {
   const [reasonText, setReasonText] = useState("");
 
   const query = useQuery({
-    queryKey: ["admin", "appointments", statusFilter, debouncedSearch, dateFilter, page],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing authentication token.");
-      return healthcareApi.listAllAppointments(token, {
-        status: statusFilter === "ALL" ? undefined : statusFilter,
-        search: debouncedSearch.trim() || undefined,
-        date: dateFilter || undefined,
-        page,
-        page_size: 15,
-      });
-    },
+    queryKey: ["admin", "appointments", profile?.id, statusFilter, debouncedSearch, dateFilter, page],
+    enabled: Boolean(profile?.id),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      executeAuthenticated(async (token) =>
+        healthcareApi.listAllAppointments(token, {
+          status: statusFilter === "ALL" ? undefined : statusFilter,
+          search: debouncedSearch.trim() || undefined,
+          date: dateFilter || undefined,
+          page,
+          page_size: 15,
+        })
+      ),
   });
 
   const handleApprove = async (appt: Appointment) => {

@@ -10,7 +10,7 @@ import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
 
 export default function SuperAdminSettingsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [hospitalName, setHospitalName] = useState("AV Care Medical Center");
@@ -23,13 +23,13 @@ export default function SuperAdminSettingsPage() {
   const [saving, setSaving] = useState(false);
 
   const settingsQuery = useQuery({
-    queryKey: ["superadmin", "settings"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.getSystemSettings(token);
-      return res.data;
-    },
+    queryKey: ["superadmin", "settings", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.getSystemSettings(token);
+        return res.data;
+      }),
   });
 
   useEffect(() => {
@@ -88,6 +88,7 @@ export default function SuperAdminSettingsPage() {
               ? settingsQuery.error.message
               : "Failed to load system settings."
           }
+          statusCode={settingsQuery.error instanceof ApiClientError ? settingsQuery.error.status : undefined}
           onRetry={() => void settingsQuery.refetch()}
         />
       ) : (

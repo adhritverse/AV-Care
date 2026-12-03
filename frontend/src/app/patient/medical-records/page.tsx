@@ -9,16 +9,16 @@ import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
 
 export default function PatientMedicalRecordsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const query = useQuery({
-    queryKey: ["patient", "medical-records"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.listMyMedicalRecords(token, { page: 1, page_size: 30 });
-      return res.data;
-    },
+    queryKey: ["patient", "medical-records", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listMyMedicalRecords(token, { page: 1, page_size: 30 });
+        return res.data;
+      }),
   });
 
   return (

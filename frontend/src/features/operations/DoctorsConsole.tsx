@@ -12,7 +12,7 @@ import { healthcareApi } from "@/services/healthcareApi";
 import type { Doctor } from "@/types/api";
 
 export default function DoctorsConsole({ canArchive = false }: { canArchive?: boolean }) {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -32,19 +32,20 @@ export default function DoctorsConsole({ canArchive = false }: { canArchive?: bo
   });
 
   const doctorsQuery = useQuery({
-    queryKey: ["admin", "doctors"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      const res = await healthcareApi.listDoctors(
-        { status: "ALL", page: 1, page_size: 50 },
-        token
-      );
-      return res.data;
-    },
+    queryKey: ["admin", "doctors", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listDoctors(
+          { status: "ALL", page: 1, page_size: 50 },
+          token
+        );
+        return res.data;
+      }),
   });
 
   const deptsQuery = useQuery({
-    queryKey: ["departments", "active"],
+    queryKey: ["public", "departments", "active"],
     queryFn: async () => {
       const res = await healthcareApi.listDepartments({ status: "ACTIVE", page: 1, page_size: 50 });
       return res.data;
@@ -404,6 +405,7 @@ export default function DoctorsConsole({ canArchive = false }: { canArchive?: bo
               ? doctorsQuery.error.message
               : "Failed to load doctors."
           }
+          statusCode={doctorsQuery.error instanceof ApiClientError ? doctorsQuery.error.status : undefined}
           onRetry={() => void doctorsQuery.refetch()}
         />
       ) : (

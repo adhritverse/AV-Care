@@ -17,24 +17,24 @@ export default function PatientDetailConsole({
   patientId: string;
   backHref: string;
 }) {
-  const { getFreshToken } = useAuthSession();
+  const { profile, executeAuthenticated } = useAuthSession();
 
   const detailQuery = useQuery({
-    queryKey: ["patient", "detail", patientId],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const [patientRes, apptsRes, recordsRes] = await Promise.all([
-        healthcareApi.getPatient(token, patientId),
-        healthcareApi.getPatientAppointments(token, patientId, { page: 1, page_size: 20 }),
-        healthcareApi.listPatientMedicalRecords(token, patientId, { page: 1, page_size: 20 }),
-      ]);
-      return {
-        patient: patientRes.data,
-        appointments: apptsRes.data,
-        records: recordsRes.data,
-      };
-    },
+    queryKey: ["patient", "detail", profile?.id, patientId],
+    enabled: Boolean(profile?.id && patientId),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const [patientRes, apptsRes, recordsRes] = await Promise.all([
+          healthcareApi.getPatient(token, patientId),
+          healthcareApi.getPatientAppointments(token, patientId, { page: 1, page_size: 20 }),
+          healthcareApi.listPatientMedicalRecords(token, patientId, { page: 1, page_size: 20 }),
+        ]);
+        return {
+          patient: patientRes.data,
+          appointments: apptsRes.data,
+          records: recordsRes.data,
+        };
+      }),
   });
 
   if (detailQuery.isLoading) {

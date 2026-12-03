@@ -10,7 +10,7 @@ import { ApiClientError } from "@/services/apiClient";
 import { healthcareApi } from "@/services/healthcareApi";
 
 export default function DoctorMedicalRecordsPage() {
-  const { getFreshToken } = useAuthSession();
+  const { profile, getFreshToken, executeAuthenticated } = useAuthSession();
   const queryClient = useQueryClient();
 
   const [showForm, setShowForm] = useState(false);
@@ -23,23 +23,23 @@ export default function DoctorMedicalRecordsPage() {
   const [saving, setSaving] = useState(false);
 
   const recordsQuery = useQuery({
-    queryKey: ["doctor", "medical-records"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) throw new Error("Missing token.");
-      const res = await healthcareApi.listMedicalRecords(token, { page: 1, page_size: 30 });
-      return res.data;
-    },
+    queryKey: ["doctor", "medical-records", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listMedicalRecords(token, { page: 1, page_size: 30 });
+        return res.data;
+      }),
   });
 
   const apptsQuery = useQuery({
-    queryKey: ["doctor", "appointments-for-records"],
-    queryFn: async () => {
-      const token = await getFreshToken();
-      if (!token) return [];
-      const res = await healthcareApi.listDoctorMyAppointments(token, { page: 1, page_size: 100 });
-      return res.data;
-    },
+    queryKey: ["doctor", "appointments-for-records", profile?.id],
+    enabled: Boolean(profile?.id),
+    queryFn: async () =>
+      executeAuthenticated(async (token) => {
+        const res = await healthcareApi.listDoctorMyAppointments(token, { page: 1, page_size: 100 });
+        return res.data;
+      }),
   });
 
   const uniquePatients = Array.from(
