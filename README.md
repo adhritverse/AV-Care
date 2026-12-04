@@ -1,4 +1,4 @@
-# AV Care — Healthcare Management Platform
+# AV Care — Healthcare Management Platform 
 
 AV Care is a full-stack healthcare operations and patient care platform combining a public clinical portal with four role-isolated dashboards (`SUPER_ADMIN`, `ADMIN`, `DOCTOR`, and `PATIENT`).
 
