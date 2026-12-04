@@ -73,7 +73,7 @@ export default function HomePage() {
               <span>YOUR HEALTH. OUR PRIORITY.</span>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-5 lg:gap-7">
+            <div className="flex flex-row items-center justify-between gap-3 sm:gap-5 lg:gap-7">
               <h1 className="font-serif text-[clamp(2.65rem,4.65vw,4.9rem)] font-semibold text-ink tracking-[-0.024em] leading-[1.03]">
                 Better Care.
                 <br />
