@@ -359,18 +359,31 @@ export default function HomePage() {
                   className="bg-surface border border-hairline rounded-2xl p-6 flex flex-col justify-between gap-5 shadow-xs hover:border-cobalt/40 transition-colors"
                 >
                   <div className="space-y-3">
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-sage-teal block">
-                        {doc.department_name || doc.department_id}
-                      </span>
-                      <h3 className="text-lg font-bold text-ink mt-1">{doc.name}</h3>
-                      <p className="text-xs font-semibold text-cobalt mt-0.5">
-                        {doc.specialization}
-                      </p>
-                      <p className="text-xs text-slate-body mt-1">
-                        {doc.qualification} &bull; {doc.experience}
-                      </p>
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-12 h-12 rounded-xl border border-hairline bg-daylight overflow-hidden flex items-center justify-center shrink-0">
+                        {doc.image ? (
+                          <img
+                            src={doc.image}
+                            alt={doc.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <Stethoscope className="w-5 h-5 text-sage-teal" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-sage-teal block">
+                          {doc.department_name || doc.department_id}
+                        </span>
+                        <h3 className="text-lg font-bold text-ink mt-0.5 truncate">{doc.name}</h3>
+                        <p className="text-xs font-semibold text-cobalt mt-0.5">
+                          {doc.specialization}
+                        </p>
+                      </div>
                     </div>
+                    <p className="text-xs text-slate-body">
+                      {doc.qualification} &bull; {doc.experience}
+                    </p>
                     {doc.biography && (
                       <p className="text-sm text-slate-body leading-relaxed line-clamp-3">
                         {doc.biography}

@@ -240,6 +240,44 @@ export const healthcareApi = {
     body: { qualification?: string; experience?: string; biography?: string; image?: string }
   ) => apiRequest<Doctor>("/doctors/me/profile", { method: "PATCH", token, body }),
 
+  // Media (Cloudinary signed upload)
+  getMediaUploadSignature: (
+    token: string,
+    body: {
+      purpose: "doctor_profile" | "department_image" | "hospital_gallery" | "package_illustration" | "patient_document" | "medical_attachment";
+      filename: string;
+      content_type: string;
+      file_size: number;
+    }
+  ) =>
+    apiRequest<{
+      cloud_name: string;
+      api_key: string;
+      timestamp: number;
+      signature: string;
+      folder: string;
+      public_id: string;
+      resource_type: string;
+      type: string;
+      upload_url: string;
+    }>("/media/upload-signature", { method: "POST", token, body }),
+
+  confirmMediaUpload: (
+    token: string,
+    body: {
+      public_id: string;
+      purpose: string;
+      resource_type?: "image" | "raw";
+      delivery_type?: "upload" | "authenticated";
+      secure_url?: string;
+      bytes?: number;
+      format?: string;
+      width?: number;
+      height?: number;
+      filename?: string;
+    }
+  ) => apiRequest<{ id: string; secure_url: string; public_id: string }>("/media/confirm", { method: "POST", token, body }),
+
   // Schedules
   listSchedules: (token: string, params?: { doctor_id?: string; status?: string; page?: number; page_size?: number }) =>
     apiRequest<DoctorSchedule[]>("/schedules", { token, params }),

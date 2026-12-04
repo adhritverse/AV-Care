@@ -65,8 +65,16 @@ export default function DoctorDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <aside className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
               <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#F0FDFA] text-[#0D9488] flex items-center justify-center shrink-0">
-                  <Stethoscope className="w-7 h-7" />
+                <div className="w-14 h-14 rounded-2xl bg-[#F0FDFA] text-[#0D9488] border border-[#E2E8F0] overflow-hidden flex items-center justify-center shrink-0">
+                  {doctor.image ? (
+                    <img
+                      src={doctor.image}
+                      alt={doctor.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Stethoscope className="w-7 h-7" />
+                  )}
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
