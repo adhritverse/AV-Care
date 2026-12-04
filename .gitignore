@@ -11,10 +11,12 @@ __pycache__/
 *$py.class
 
 # Next.js & frontend build artifacts
+.next/
 frontend/.next/
 frontend/out/
 frontend/build/
 frontend/.vercel
+*.tsbuildinfo
 frontend/*.tsbuildinfo
 frontend/next-env.d.ts
 
