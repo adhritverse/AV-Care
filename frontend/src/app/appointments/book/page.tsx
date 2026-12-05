@@ -2,7 +2,6 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PublicNavbar from "@/components/layout/PublicNavbar";
-import PublicFooter from "@/components/layout/PublicFooter";
 import RoleGuard from "@/components/auth/RoleGuard";
 import SevenStepBookingFlow from "@/features/appointments/SevenStepBookingFlow";
 
@@ -39,7 +38,6 @@ export default function BookAppointmentPage() {
             <SevenStepBookingFlow />
           </Suspense>
         </main>
-        <PublicFooter />
       </div>
     </RoleGuard>
   );
