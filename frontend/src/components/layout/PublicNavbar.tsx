@@ -75,11 +75,10 @@ export default function PublicNavbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`h-9 inline-flex items-center px-3 rounded-lg text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
-                  active
-                    ? "text-cobalt bg-cobalt-tint font-semibold"
-                    : "text-slate-body hover:text-ink hover:bg-daylight active:bg-slate-100"
-                }`}
+                className={`h-9 inline-flex items-center px-3 rounded-lg text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${active
+                  ? "text-cobalt bg-cobalt-tint font-semibold"
+                  : "text-slate-body hover:text-ink hover:bg-daylight active:bg-slate-100"
+                  }`}
               >
                 {item.label}
               </Link>
@@ -94,11 +93,10 @@ export default function PublicNavbar() {
             aria-label="Open account and quick actions menu"
             aria-expanded={profileOpen}
             aria-haspopup="menu"
-            className={`w-10 h-10 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${
-              profileOpen
-                ? "border-cobalt bg-cobalt-tint text-cobalt"
-                : "border-hairline bg-surface text-ink hover:bg-daylight active:bg-slate-100"
-            }`}
+            className={`w-10 h-10 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 ${profileOpen
+              ? "border-cobalt bg-cobalt-tint text-cobalt"
+              : "border-hairline bg-surface text-ink hover:bg-daylight active:bg-slate-100"
+              }`}
           >
             <User className="w-4.5 h-4.5" />
           </button>
@@ -209,11 +207,10 @@ export default function PublicNavbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
-                  active
-                    ? "text-cobalt bg-cobalt-tint font-semibold"
-                    : "text-slate-body hover:bg-daylight hover:text-ink"
-                }`}
+                className={`flex items-center min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${active
+                  ? "text-cobalt bg-cobalt-tint font-semibold"
+                  : "text-slate-body hover:bg-daylight hover:text-ink"
+                  }`}
               >
                 {item.label}
               </Link>
