@@ -31,6 +31,15 @@ export default function PublicNavbar() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     if (!mobileOpen && !profileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -199,7 +208,7 @@ export default function PublicNavbar() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-surface border-t border-hairline px-4 py-4 space-y-2">
+        <div className="lg:hidden bg-surface border-t border-hairline px-4 py-4 space-y-2 max-h-[calc(100dvh-4rem)] overflow-y-auto">
           {PUBLIC_NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (

@@ -29,7 +29,7 @@ export default function PatientPortalShell({
 
   return (
     <RoleGuard allowedRoles={["PATIENT"]}>
-      <div className="min-h-screen bg-[#F7F9FB] flex flex-col pb-16 md:pb-0">
+      <div className="min-h-[100dvh] bg-[#F7F9FB] flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         {/* Top Patient Header */}
         <header className="bg-white border-b border-[#E2E8F0] sticky top-0 z-30">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -111,7 +111,7 @@ export default function PatientPortalShell({
         {/* Mobile Bottom Tab Bar */}
         <nav
           aria-label="Mobile Patient Navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E2E8F0] grid grid-cols-5 h-16"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E2E8F0] grid grid-cols-5 min-h-[4rem] pb-[env(safe-area-inset-bottom)]"
         >
           {PATIENT_TABS.map((tab) => {
             const Icon = tab.icon;

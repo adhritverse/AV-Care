@@ -117,7 +117,7 @@ export default function DoctorDashboardPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <StatCard label="Today's Visits" value={m.todays_appointments ?? 0} icon={Calendar} tone="primary" />
             <StatCard label="Upcoming Confirmed" value={m.upcoming_appointments ?? 0} icon={Clock} tone="teal" />
             <StatCard label="Pending Requests" value={m.pending_appointments ?? 0} icon={Clock} tone="warning" />

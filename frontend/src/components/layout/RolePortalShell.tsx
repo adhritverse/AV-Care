@@ -341,7 +341,7 @@ export function RolePortalShell({
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-[#E2E8F0] rounded-2xl shadow-lg p-4 space-y-3 z-40">
+                  <div className="fixed right-4 left-4 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-96 max-h-[75dvh] overflow-y-auto bg-white border border-[#E2E8F0] rounded-2xl shadow-lg p-4 space-y-3 z-40">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#0F1F2E] uppercase tracking-wider">
                         Notifications

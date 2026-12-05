@@ -28,7 +28,7 @@ export function RejectAppointmentModal({
     <div className="fixed inset-0 z-50 bg-[#0F1F2E]/50 flex items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
-        className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4"
+        className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4"
       >
         <h2 className="text-lg font-bold text-[#0F1F2E]">Decline Appointment Request</h2>
         <p className="text-xs text-[#64748B]">

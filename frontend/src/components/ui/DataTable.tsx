@@ -90,7 +90,7 @@ export function DataTable<T>({
                   <span className="text-xs font-medium text-[#64748B] shrink-0">
                     {col.header}
                   </span>
-                  <div className="text-right text-[#0A192F]">{col.render(row)}</div>
+                  <div className="text-right text-[#0A192F] min-w-0 break-words">{col.render(row)}</div>
                 </div>
               ))}
           </div>
@@ -99,7 +99,7 @@ export function DataTable<T>({
 
       {/* Pagination Footer */}
       {meta && meta.total_pages > 1 && onPageChange && (
-        <div className="px-4 py-3 border-t border-[#E2E8F0] bg-[#F6FAFD] flex items-center justify-between text-xs text-[#64748B]">
+        <div className="px-4 py-3 border-t border-[#E2E8F0] bg-[#F6FAFD] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
           <span>
             Page {meta.page} of {meta.total_pages} ({meta.total} total)
           </span>

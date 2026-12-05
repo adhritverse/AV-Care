@@ -280,8 +280,27 @@ export default function SevenStepBookingFlow() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 overflow-x-auto">
-        <div className="flex items-center justify-between min-w-[600px] gap-2">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5">
+        {/* Compact mobile stepper */}
+        <div className="sm:hidden space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-[#0F1F2E]">
+              Step {step} of {STEP_LABELS.length}: {STEP_LABELS[step - 1]}
+            </span>
+            <span className="text-[#64748B] font-medium">
+              {Math.round((step / STEP_LABELS.length) * 100)}%
+            </span>
+          </div>
+          <div className="w-full h-1.5 bg-[#F7F9FB] rounded-full overflow-hidden border border-[#E2E8F0]">
+            <div
+              className="h-full bg-[#1B56DB] transition-all duration-300"
+              style={{ width: `${(step / STEP_LABELS.length) * 100}%` }}
+            />
+          </div>
+        </div>
+        {/* Desktop / tablet stepper */}
+        <div className="hidden sm:block overflow-x-auto">
+          <div className="flex items-center justify-between min-w-[600px] gap-2">
           {STEP_LABELS.map((label, idx) => {
             const num = idx + 1;
             const done = step > num;
@@ -309,6 +328,7 @@ export default function SevenStepBookingFlow() {
               </div>
             );
           })}
+          </div>
         </div>
       </div>
 
